@@ -19,7 +19,7 @@
     padding: 24px 16px 40px;
   }
   .wrap { max-width: 480px; margin: 0 auto; }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; gap: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; }
   .date { font-size: 12px; color: #9A9890; font-variant-numeric: tabular-nums; }
   .title { font-size: 24px; font-weight: 700; margin-top: 3px; letter-spacing: -0.5px; }
   .undo-btn {
@@ -31,6 +31,16 @@
   .undo-btn svg { width: 16px; height: 16px; }
   .undo-btn:disabled { opacity: 0.35; cursor: default; }
   .undo-btn:not(:disabled):active { background: #2A2B2D; }
+  .tabs {
+    display: flex; gap: 5px; margin-bottom: 20px;
+    background: #1D1E20; padding: 5px; border-radius: 12px;
+  }
+  .tab {
+    flex: 1; height: 40px; border: none; border-radius: 9px;
+    background: none; color: #8B8981; font-size: 14px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .tab.active { background: #2E2F32; color: #F2F1EC; }
   .item {
     display: flex; align-items: center; gap: 10px;
     padding: 13px 4px; border-bottom: 1px solid #2A2B2D;
@@ -183,6 +193,93 @@
   .comp-check { width: 19px; height: 19px; color: #6E7A70; flex-shrink: 0; }
   .comp-text { flex: 1; font-size: 14px; color: #8B8981; text-decoration: line-through; word-break: break-all; line-height: 1.4; white-space: pre-wrap; }
   .comp-time { font-size: 11px; color: #5F5E5A; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  /* ===== 메모 ===== */
+  .memo-toolbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .memo-new-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: #E8734A; border: none; border-radius: 10px;
+    color: #17181A; font-size: 13.5px; font-weight: 700; font-family: inherit;
+    padding: 9px 14px; cursor: pointer;
+  }
+  .memo-new-btn:active { background: #d1633d; }
+  .memo-card {
+    display: flex; gap: 12px; padding: 14px 4px;
+    border-bottom: 1px solid #2A2B2D; cursor: pointer;
+  }
+  .memo-card:active { background: #1D1E20; }
+  .memo-thumb {
+    width: 56px; height: 56px; border-radius: 10px; object-fit: cover;
+    flex-shrink: 0; background: #222325;
+  }
+  .memo-card-main { flex: 1; min-width: 0; }
+  .memo-card-title { font-size: 15px; font-weight: 600; color: #F2F1EC; word-break: break-all;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .memo-card-preview {
+    font-size: 13px; color: #8B8981; margin-top: 3px; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    word-break: break-all;
+  }
+  .memo-card-date { font-size: 11px; color: #5F5E5A; margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .memo-edit-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .memo-back {
+    display: flex; align-items: center; gap: 5px;
+    background: none; border: none; color: #C9C7BF;
+    font-size: 14px; font-family: inherit; cursor: pointer; padding: 6px 4px;
+  }
+  .memo-back svg { width: 17px; height: 17px; }
+  .memo-edit-actions { display: flex; gap: 8px; }
+  .memo-action-btn {
+    height: 36px; padding: 0 16px; border: none; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .memo-save-btn { background: #E8734A; color: #17181A; }
+  .memo-del-btn { background: #343537; color: #C9C7BF; }
+  .memo-title-input {
+    width: 100%; padding: 12px 14px; margin-bottom: 10px;
+    background: #222325; border: 1px solid #343537; border-radius: 11px;
+    color: #F2F1EC; font-size: 16px; font-weight: 600; font-family: inherit; outline: none;
+  }
+  .memo-title-input::placeholder { color: #6E6C64; font-weight: 400; }
+  .memo-text-input {
+    width: 100%; padding: 12px 14px;
+    background: #222325; border: 1px solid #343537; border-radius: 11px;
+    color: #F2F1EC; font-size: 15px; font-family: inherit; outline: none;
+    resize: none; line-height: 1.55; min-height: 160px; overflow: hidden;
+  }
+  .memo-text-input::placeholder { color: #6E6C64; }
+  .memo-photos-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 16px 0 10px;
+  }
+  .memo-photos-label { font-size: 13px; color: #8B8981; }
+  .memo-photo-add {
+    display: flex; align-items: center; gap: 5px;
+    background: #222325; border: 1px solid #343537; border-radius: 9px;
+    color: #C9C7BF; font-size: 13px; font-family: inherit;
+    padding: 7px 12px; cursor: pointer;
+  }
+  .memo-photo-add svg { width: 15px; height: 15px; }
+  .memo-photo-add:disabled { opacity: 0.35; }
+  .memo-photo-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .memo-photo-cell { position: relative; }
+  .memo-photo-cell img {
+    width: 96px; height: 96px; object-fit: cover; border-radius: 11px;
+    display: block; cursor: pointer;
+  }
+  .memo-photo-x {
+    position: absolute; top: -7px; right: -7px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #343537; border: 2px solid #17181A; color: #E8E6DF;
+    font-size: 13px; cursor: pointer; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .photo-viewer {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; cursor: zoom-out;
+  }
+  .photo-viewer.show { display: flex; }
+  .photo-viewer img { max-width: 96vw; max-height: 92vh; border-radius: 8px; }
   .made-by {
     text-align: center; font-size: 11px; color: #4E4D49;
     margin-top: 34px; letter-spacing: 0.8px;
@@ -232,32 +329,55 @@
     </button>
   </div>
 
-  <div id="list"></div>
-
-  <div class="add-row">
-    <textarea class="add-input" id="new-input" rows="1" placeholder="항목 추가"></textarea>
-    <button class="add-due-toggle" id="add-due-toggle" aria-label="일정 추가">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-    </button>
-    <button class="add-btn" id="add-btn">+</button>
+  <div class="tabs">
+    <button class="tab active" id="tab-btn-check">체크리스트</button>
+    <button class="tab" id="tab-btn-memo">메모</button>
   </div>
 
-  <div class="add-due-form" id="add-due-form">
-    <div class="due-form">
-      <div class="due-form-row">
-        <input type="date" id="add-date">
-        <input type="time" id="add-time" value="09:00">
+  <div id="tab-check">
+    <div id="list"></div>
+
+    <div class="add-row">
+      <textarea class="add-input" id="new-input" rows="1" placeholder="항목 추가"></textarea>
+      <button class="add-due-toggle" id="add-due-toggle" aria-label="일정 추가">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      </button>
+      <button class="add-btn" id="add-btn">+</button>
+    </div>
+
+    <div class="add-due-form" id="add-due-form">
+      <div class="due-form">
+        <div class="due-form-row">
+          <input type="date" id="add-date">
+          <input type="time" id="add-time" value="09:00">
+        </div>
       </div>
     </div>
+
+    <div class="status sync" id="status"></div>
+
+    <div id="routine-section"></div>
+
+    <div id="completed-section"></div>
   </div>
 
-  <div class="status sync" id="status"></div>
-
-  <div id="routine-section"></div>
-
-  <div id="completed-section"></div>
+  <div id="tab-memo" style="display:none">
+    <div id="memo-list-view">
+      <div class="memo-toolbar">
+        <button class="memo-new-btn" id="memo-new-btn">+ 새 메모</button>
+      </div>
+      <div id="memo-list"></div>
+    </div>
+    <div id="memo-edit-view" style="display:none"></div>
+  </div>
 
   <div class="made-by">made by x3phyr</div>
+</div>
+
+<input type="file" id="photo-input" accept="image/*" multiple style="display:none">
+
+<div class="photo-viewer" id="photo-viewer">
+  <img id="photo-viewer-img" alt="">
 </div>
 
 <div class="modal-overlay" id="modal">
@@ -266,14 +386,14 @@
     <p class="modal-item" id="modal-item"></p>
     <div class="modal-btns">
       <button class="btn-cancel" id="modal-cancel">취소</button>
-      <button class="btn-confirm" id="modal-confirm">삭제</button>
+      <button class="btn-confirm" id="modal-confirm">확인</button>
     </div>
   </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, onSnapshot, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -297,6 +417,7 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches
   || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
 
 const LOCAL_KEY = 'checklist_last_state_v1';
+const TAB_KEY = 'checklist_tab';
 
 function loadLocalSnapshot(){
   try {
@@ -315,14 +436,20 @@ function saveLocalSnapshot(s){
 }
 
 let state = { items: [], completed: [], routines: [] };
+let memos = [];
 let editingId = null;
 let dueEditId = null;
-let routineForm = null;   // 'new' 또는 routine id
+let routineForm = null;
 let undoStack = [];
 let showCompleted = true;
 let showRoutines = true;
 let modalAction = null;
 let loaded = false;
+let memosLoaded = false;
+let currentTab = 'check';
+let memoView = 'list';
+let editingMemo = null;
+let editingMemoOrig = '';
 
 const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
@@ -333,6 +460,8 @@ const ICON_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const ICON_DRAG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
 const ICON_REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+const ICON_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
 const DAYS = ['일','월','화','수','목','금','토'];
 const UNIT_LABEL = { day: '일', week: '주', month: '개월' };
@@ -345,7 +474,7 @@ function updateClock(){
     `${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 (${DAYS[n.getDay()]}) ${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
 }
 setInterval(updateClock, 1000);
-setInterval(() => { if(!editingId && !dueEditId && !routineForm) render(); }, 60000);
+setInterval(() => { if(currentTab === 'check' && !editingId && !dueEditId && !routineForm) render(); }, 60000);
 updateClock();
 
 function fmtTime(ts){
@@ -396,6 +525,25 @@ function autoResize(ta){
   ta.style.height = ta.scrollHeight + 'px';
 }
 
+/* ============ 탭 ============ */
+
+function showTab(name){
+  currentTab = name;
+  try { localStorage.setItem(TAB_KEY, name); } catch(e){}
+  $('tab-check').style.display = name === 'check' ? '' : 'none';
+  $('tab-memo').style.display = name === 'memo' ? '' : 'none';
+  $('undo-btn').style.display = name === 'check' ? '' : 'none';
+  $('tab-btn-check').classList.toggle('active', name === 'check');
+  $('tab-btn-memo').classList.toggle('active', name === 'memo');
+  if(name === 'memo') renderMemo();
+}
+$('tab-btn-check').onclick = () => showTab('check');
+$('tab-btn-memo').onclick = () => showTab('memo');
+
+/* ============ 초기화 ============ */
+
+let fbRefs = null;
+
 if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
   $('config-banner').style.display = 'block';
   renderLocal();
@@ -408,6 +556,11 @@ if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
   }
   startFirebase();
 }
+
+try {
+  const savedTab = localStorage.getItem(TAB_KEY);
+  if(savedTab === 'memo') showTab('memo');
+} catch(e){}
 
 function startFirebase(){
   let app, db, auth, docRef;
@@ -422,6 +575,7 @@ function startFirebase(){
     }
     auth = getAuth(app);
     docRef = doc(db, "checklist", "main");
+    fbRefs = { db, docRef };
   } catch(e){
     setStatus('Firebase 초기화 실패: ' + e.message, true);
     renderLocal();
@@ -452,6 +606,14 @@ function startFirebase(){
       if(!editingId && !dueEditId && !routineForm) render();
     }, err => {
       setStatus('동기화 오류: ' + err.message, true);
+    });
+
+    onSnapshot(collection(db, "memos"), snap => {
+      memos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      memosLoaded = true;
+      if(currentTab === 'memo' && memoView === 'list') renderMemoList();
+    }, err => {
+      if(currentTab === 'memo') setStatus('메모 동기화 오류: ' + err.message, true);
     });
   });
 
@@ -1056,21 +1218,309 @@ function renderCompleted(){
   });
 }
 
+/* ============ 메모 ============ */
+
+async function saveMemoDoc(m){
+  if(!fbRefs) return;
+  await setDoc(doc(fbRefs.db, 'memos', m.id), {
+    title: m.title, text: m.text, photos: m.photos,
+    createdAt: m.createdAt, updatedAt: m.updatedAt
+  });
+}
+
+async function deleteMemoDoc(id){
+  if(!fbRefs) return;
+  await deleteDoc(doc(fbRefs.db, 'memos', id));
+}
+
+function renderMemo(){
+  if(memoView === 'edit') renderMemoEdit();
+  else renderMemoList();
+}
+
+function renderMemoList(){
+  $('memo-list-view').style.display = '';
+  $('memo-edit-view').style.display = 'none';
+
+  const root = $('memo-list');
+  root.innerHTML = '';
+
+  if(!memosLoaded && memos.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '메모 불러오는 중…';
+    root.appendChild(empty);
+    return;
+  }
+
+  if(memos.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '메모가 없어. 새 메모를 만들어봐.';
+    root.appendChild(empty);
+    return;
+  }
+
+  const sorted = [...memos].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  sorted.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'memo-card';
+    card.onclick = () => openMemo(m);
+
+    if(m.photos && m.photos.length){
+      const img = document.createElement('img');
+      img.className = 'memo-thumb';
+      img.src = m.photos[0];
+      img.alt = '';
+      card.appendChild(img);
+    }
+
+    const main = document.createElement('div');
+    main.className = 'memo-card-main';
+
+    const title = document.createElement('div');
+    title.className = 'memo-card-title';
+    title.textContent = m.title || '(제목 없음)';
+    main.appendChild(title);
+
+    if(m.text){
+      const prev = document.createElement('div');
+      prev.className = 'memo-card-preview';
+      prev.textContent = m.text;
+      main.appendChild(prev);
+    }
+
+    const date = document.createElement('div');
+    date.className = 'memo-card-date';
+    date.textContent = m.updatedAt ? fmtTime(m.updatedAt) : '';
+    main.appendChild(date);
+
+    card.appendChild(main);
+    root.appendChild(card);
+  });
+}
+
+function openMemo(m){
+  editingMemo = m ? {
+    id: m.id, title: m.title || '', text: m.text || '',
+    photos: [...(m.photos || [])],
+    createdAt: m.createdAt || null, updatedAt: m.updatedAt || null
+  } : {
+    id: 'memo_' + Date.now(), title: '', text: '', photos: [],
+    createdAt: null, updatedAt: null
+  };
+  editingMemoOrig = JSON.stringify({ t: editingMemo.title, x: editingMemo.text, p: editingMemo.photos });
+  memoView = 'edit';
+  renderMemoEdit();
+}
+
+function memoDirty(){
+  if(!editingMemo) return false;
+  return editingMemoOrig !== JSON.stringify({ t: editingMemo.title, x: editingMemo.text, p: editingMemo.photos });
+}
+
+function renderMemoEdit(){
+  $('memo-list-view').style.display = 'none';
+  const view = $('memo-edit-view');
+  view.style.display = '';
+  view.innerHTML = '';
+
+  const top = document.createElement('div');
+  top.className = 'memo-edit-top';
+
+  const back = document.createElement('button');
+  back.className = 'memo-back';
+  back.innerHTML = ICON_BACK + '목록';
+  back.onclick = () => {
+    if(memoDirty()){
+      modalAction = 'discardMemo';
+      $('modal-q').textContent = '저장 안 된 변경이 있어';
+      $('modal-item').textContent = '저장하지 않고 나가면 방금 수정한 내용이 사라져.';
+      $('modal-confirm').textContent = '나가기';
+      $('modal').classList.add('show');
+    } else {
+      closeMemoEdit();
+    }
+  };
+  top.appendChild(back);
+
+  const actions = document.createElement('div');
+  actions.className = 'memo-edit-actions';
+
+  const isExisting = memos.some(x => x.id === editingMemo.id);
+  if(isExisting){
+    const delBtn = document.createElement('button');
+    delBtn.className = 'memo-action-btn memo-del-btn';
+    delBtn.textContent = '삭제';
+    delBtn.onclick = () => {
+      modalAction = 'deleteMemo';
+      $('modal-q').textContent = '이 메모를 삭제할까요?';
+      $('modal-item').textContent = '"' + (editingMemo.title || '(제목 없음)') + '" — 삭제하면 되돌릴 수 없어.';
+      $('modal-confirm').textContent = '삭제';
+      $('modal').classList.add('show');
+    };
+    actions.appendChild(delBtn);
+  }
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'memo-action-btn memo-save-btn';
+  saveBtn.textContent = '저장';
+  saveBtn.onclick = saveCurrentMemo;
+  actions.appendChild(saveBtn);
+
+  top.appendChild(actions);
+  view.appendChild(top);
+
+  const titleInput = document.createElement('input');
+  titleInput.type = 'text';
+  titleInput.className = 'memo-title-input';
+  titleInput.placeholder = '제목';
+  titleInput.value = editingMemo.title;
+  titleInput.oninput = () => { editingMemo.title = titleInput.value; };
+  view.appendChild(titleInput);
+
+  const textInput = document.createElement('textarea');
+  textInput.className = 'memo-text-input';
+  textInput.placeholder = '내용을 입력해봐 (레시피, 메모 등)';
+  textInput.value = editingMemo.text;
+  textInput.oninput = () => { editingMemo.text = textInput.value; autoResize(textInput); };
+  view.appendChild(textInput);
+  setTimeout(() => autoResize(textInput), 0);
+
+  const photosHeader = document.createElement('div');
+  photosHeader.className = 'memo-photos-header';
+
+  const label = document.createElement('span');
+  label.className = 'memo-photos-label';
+  label.textContent = '사진 ' + editingMemo.photos.length + '/3';
+  photosHeader.appendChild(label);
+
+  const addPhoto = document.createElement('button');
+  addPhoto.className = 'memo-photo-add';
+  addPhoto.innerHTML = ICON_CAMERA + '사진 추가';
+  addPhoto.disabled = editingMemo.photos.length >= 3;
+  addPhoto.onclick = () => $('photo-input').click();
+  photosHeader.appendChild(addPhoto);
+
+  view.appendChild(photosHeader);
+
+  const grid = document.createElement('div');
+  grid.className = 'memo-photo-grid';
+  editingMemo.photos.forEach((p, idx) => {
+    const cell = document.createElement('div');
+    cell.className = 'memo-photo-cell';
+
+    const img = document.createElement('img');
+    img.src = p;
+    img.alt = '';
+    img.onclick = () => {
+      $('photo-viewer-img').src = p;
+      $('photo-viewer').classList.add('show');
+    };
+    cell.appendChild(img);
+
+    const x = document.createElement('button');
+    x.className = 'memo-photo-x';
+    x.innerHTML = '&#10005;';
+    x.setAttribute('aria-label', '사진 삭제');
+    x.onclick = () => {
+      editingMemo.photos.splice(idx, 1);
+      renderMemoEdit();
+    };
+    cell.appendChild(x);
+
+    grid.appendChild(cell);
+  });
+  view.appendChild(grid);
+}
+
+function closeMemoEdit(){
+  editingMemo = null;
+  memoView = 'list';
+  renderMemoList();
+}
+
+async function saveCurrentMemo(){
+  const m = editingMemo;
+  if(!m) return;
+  if(!m.title.trim() && !m.text.trim() && m.photos.length === 0){
+    closeMemoEdit();
+    return;
+  }
+  const size = JSON.stringify(m).length;
+  if(size > 900000){
+    alert('메모 용량이 너무 커 (사진이 많거나 큼). 사진을 하나 줄여줘.');
+    return;
+  }
+  m.updatedAt = Date.now();
+  if(!m.createdAt) m.createdAt = m.updatedAt;
+  try {
+    await saveMemoDoc(m);
+    closeMemoEdit();
+  } catch(e){
+    alert('저장 실패: ' + e.message);
+  }
+}
+
+$('photo-input').onchange = async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if(!editingMemo) return;
+  for(const f of files){
+    if(editingMemo.photos.length >= 3) break;
+    try {
+      const dataUrl = await compressImage(f);
+      editingMemo.photos.push(dataUrl);
+    } catch(err){}
+  }
+  renderMemoEdit();
+};
+
+function compressImage(file, maxDim = 1000, quality = 0.72){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지 로드 실패')); };
+    img.src = url;
+  });
+}
+
+$('memo-new-btn').onclick = () => openMemo(null);
+
+$('photo-viewer').onclick = () => $('photo-viewer').classList.remove('show');
+
 /* ============ 모달 ============ */
 
 function openClearModal(){
   modalAction = 'clearCompleted';
   $('modal-q').textContent = '완료 기록을 모두 지울까요?';
   $('modal-item').textContent = state.completed.length + '개 기록이 삭제돼. 되돌리기로 복구할 수 있어.';
+  $('modal-confirm').textContent = '삭제';
   $('modal').classList.add('show');
 }
 
 function closeModal(){ modalAction = null; $('modal').classList.remove('show'); }
 
 $('modal-cancel').onclick = closeModal;
-$('modal-confirm').onclick = () => {
+$('modal-confirm').onclick = async () => {
   if(modalAction === 'clearCompleted'){
     mutate(() => { state.completed = []; });
+  } else if(modalAction === 'discardMemo'){
+    closeMemoEdit();
+  } else if(modalAction === 'deleteMemo'){
+    const id = editingMemo.id;
+    try { await deleteMemoDoc(id); } catch(e){ alert('삭제 실패: ' + e.message); }
+    closeMemoEdit();
   }
   closeModal();
 };
