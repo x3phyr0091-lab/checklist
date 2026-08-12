@@ -74,6 +74,16 @@
   }
   .due-badge.overdue { color: #E8734A; }
   .due-badge svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .due-badge-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .due-badge-row .due-badge { margin-top: 0; }
+  .due-cal-btn {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: none; border: 1px solid #343537; border-radius: 6px;
+    color: #8B8981; font-size: 10.5px; font-family: inherit;
+    padding: 2px 7px; cursor: pointer;
+  }
+  .due-cal-btn svg { width: 11px; height: 11px; }
+  .due-cal-btn:active { color: #E8E6DF; background: #222325; }
   .edit-input {
     flex: 1; padding: 8px 12px;
     background: #222325; border: 1px solid #E8734A; border-radius: 9px;
@@ -462,6 +472,7 @@ const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_REPEAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
 const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
 const ICON_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 
 const DAYS = ['일','월','화','수','목','금','토'];
 const UNIT_LABEL = { day: '일', week: '주', month: '개월' };
@@ -749,10 +760,22 @@ function renderList(){
 
       if(item.due){
         const overdue = item.due < Date.now();
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'due-badge-row';
+
         const badge = document.createElement('div');
         badge.className = 'due-badge' + (overdue ? ' overdue' : '');
         badge.innerHTML = ICON_CLOCK + '<span>' + fmtDue(item.due) + '</span>';
-        main.appendChild(badge);
+        badgeRow.appendChild(badge);
+
+        const calBtn = document.createElement('button');
+        calBtn.className = 'due-cal-btn';
+        calBtn.innerHTML = ICON_CAL + '캘린더';
+        calBtn.setAttribute('aria-label', '캘린더에 추가');
+        calBtn.onclick = () => downloadICS(item);
+        badgeRow.appendChild(calBtn);
+
+        main.appendChild(badgeRow);
       }
       row.appendChild(main);
 
@@ -788,6 +811,51 @@ function renderList(){
       }
     }
   });
+}
+
+function escapeICS(s){
+  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+
+function icsDate(ts){
+  const d = new Date(ts);
+  return d.getUTCFullYear() + pad(d.getUTCMonth()+1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z';
+}
+
+function downloadICS(item){
+  const firstLine = (item.text.split('\n')[0] || '일정').slice(0, 60);
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//x3phyr checklist//KO',
+    'BEGIN:VEVENT',
+    'UID:' + item.id + '@x3phyr-checklist',
+    'DTSTAMP:' + icsDate(Date.now()),
+    'DTSTART:' + icsDate(item.due),
+    'DTEND:' + icsDate(item.due + 30*60000),
+    'SUMMARY:' + escapeICS(firstLine),
+    'DESCRIPTION:' + escapeICS(item.text),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:' + escapeICS(firstLine),
+    'TRIGGER:-PT1H',
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:' + escapeICS(firstLine),
+    'TRIGGER:PT0M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = firstLine.replace(/[\\/:*?"<>|]/g, '') + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 function buildDueForm(item){
