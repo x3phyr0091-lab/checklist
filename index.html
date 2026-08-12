@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Check List</title>
+<title>Tracker</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-<meta name="apple-mobile-web-app-title" content="Check List">
+<meta name="apple-mobile-web-app-title" content="Tracker">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,13 +32,13 @@
   .undo-btn:disabled { opacity: 0.35; cursor: default; }
   .undo-btn:not(:disabled):active { background: #2A2B2D; }
   .tabs {
-    display: flex; gap: 5px; margin-bottom: 20px;
+    display: flex; gap: 4px; margin-bottom: 20px;
     background: #1D1E20; padding: 5px; border-radius: 12px;
   }
   .tab {
     flex: 1; height: 40px; border: none; border-radius: 9px;
-    background: none; color: #8B8981; font-size: 14px; font-weight: 600;
-    font-family: inherit; cursor: pointer;
+    background: none; color: #8B8981; font-size: 13.5px; font-weight: 600;
+    font-family: inherit; cursor: pointer; padding: 0 2px;
   }
   .tab.active { background: #2E2F32; color: #F2F1EC; }
   .item {
@@ -69,13 +69,12 @@
   }
   .due-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11.5px; color: #7FA88F; margin-top: 3px;
+    font-size: 11.5px; color: #7FA88F;
     font-variant-numeric: tabular-nums;
   }
   .due-badge.overdue { color: #E8734A; }
   .due-badge svg { width: 12px; height: 12px; flex-shrink: 0; }
   .due-badge-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
-  .due-badge-row .due-badge { margin-top: 0; }
   .due-cal-btn {
     display: inline-flex; align-items: center; gap: 3px;
     background: none; border: 1px solid #343537; border-radius: 6px;
@@ -112,7 +111,8 @@
   .due-form { display: flex; flex-direction: column; gap: 10px; }
   .due-form-row { display: flex; gap: 8px; }
   .due-form input[type="date"], .due-form input[type="time"],
-  .rt-form input[type="date"], .rt-form input[type="number"], .rt-form select, .rt-form textarea {
+  .rt-form input[type="date"], .rt-form input[type="number"], .rt-form select, .rt-form textarea,
+  .sched-dt input[type="date"], .sched-dt input[type="time"] {
     background: #17181A; border: 1px solid #343537; border-radius: 9px;
     color: #F2F1EC; font-size: 14px; font-family: inherit; outline: none;
     color-scheme: dark;
@@ -134,33 +134,23 @@
     resize: none; line-height: 1.4; min-height: 46px; overflow: hidden;
   }
   .add-input::placeholder { color: #6E6C64; }
-  .add-due-toggle {
-    width: 46px; height: 46px; flex-shrink: 0;
-    background: #222325; border: 1px solid #343537; border-radius: 11px;
-    color: #8B8981; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .add-due-toggle svg { width: 20px; height: 20px; }
-  .add-due-toggle.on { color: #7FA88F; border-color: #4A5F52; }
   .add-btn {
     width: 46px; height: 46px; flex-shrink: 0;
     background: #E8734A; border: none; border-radius: 11px;
     color: #17181A; font-size: 24px; font-weight: 600; cursor: pointer;
   }
   .add-btn:active { background: #d1633d; }
-  .add-due-form {
-    display: none; margin-top: 10px; padding: 12px;
-    background: #1D1E20; border: 1px solid #2A2B2D; border-radius: 11px;
-  }
-  .add-due-form.show { display: block; }
+  .sched-dt { display: flex; gap: 8px; margin-top: 10px; }
+  .sched-dt input { flex: 1; height: 42px; padding: 0 10px; }
   .empty { text-align: center; color: #6E6C64; font-size: 14px; padding: 30px 0; }
-  .status { font-size: 12px; margin-top: 10px; min-height: 14px; }
+  .status { font-size: 12px; margin-top: 12px; min-height: 14px; }
   .status.sync { color: #6E6C64; }
   .status.err { color: #E8734A; }
   .sec-header {
     display: flex; align-items: center; justify-content: space-between;
     margin-top: 26px; padding-top: 16px; border-top: 1px solid #2A2B2D;
   }
+  .sec-header.flat { margin-top: 4px; padding-top: 0; border-top: none; }
   .sec-title {
     display: flex; align-items: center; gap: 7px;
     font-size: 14px; color: #C9C7BF; cursor: pointer;
@@ -178,12 +168,13 @@
   .rt-main { flex: 1; min-width: 0; }
   .rt-text { font-size: 15px; line-height: 1.4; color: #F2F1EC; word-break: break-all; white-space: pre-wrap; }
   .rt-meta {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11.5px; color: #9A9890; margin-top: 3px;
+    display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    font-size: 11.5px; color: #7FA88F; margin-top: 3px;
     font-variant-numeric: tabular-nums;
   }
   .rt-meta.overdue { color: #E8734A; }
   .rt-meta svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .rt-last { opacity: 0.65; }
   .rt-form {
     padding: 12px; margin: 8px 0;
     background: #1D1E20; border: 1px solid #2A2B2D; border-radius: 11px;
@@ -331,7 +322,7 @@
   <div class="top">
     <div>
       <div class="date" id="date-label"></div>
-      <div class="title">Check List</div>
+      <div class="title">Tracker</div>
     </div>
     <button class="undo-btn" id="undo-btn" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -341,7 +332,9 @@
 
   <div class="tabs">
     <button class="tab active" id="tab-btn-check">체크리스트</button>
+    <button class="tab" id="tab-btn-sched">일정</button>
     <button class="tab" id="tab-btn-memo">메모</button>
+    <button class="tab" id="tab-btn-routine">반복작업</button>
   </div>
 
   <div id="tab-check">
@@ -349,26 +342,23 @@
 
     <div class="add-row">
       <textarea class="add-input" id="new-input" rows="1" placeholder="항목 추가"></textarea>
-      <button class="add-due-toggle" id="add-due-toggle" aria-label="일정 추가">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-      </button>
       <button class="add-btn" id="add-btn">+</button>
     </div>
 
-    <div class="add-due-form" id="add-due-form">
-      <div class="due-form">
-        <div class="due-form-row">
-          <input type="date" id="add-date">
-          <input type="time" id="add-time" value="09:00">
-        </div>
-      </div>
-    </div>
-
-    <div class="status sync" id="status"></div>
-
-    <div id="routine-section"></div>
-
     <div id="completed-section"></div>
+  </div>
+
+  <div id="tab-sched" style="display:none">
+    <div id="sched-list"></div>
+
+    <div class="add-row">
+      <textarea class="add-input" id="sched-input" rows="1" placeholder="일정 추가"></textarea>
+      <button class="add-btn" id="sched-add-btn">+</button>
+    </div>
+    <div class="sched-dt">
+      <input type="date" id="sched-date">
+      <input type="time" id="sched-time" value="09:00">
+    </div>
   </div>
 
   <div id="tab-memo" style="display:none">
@@ -380,6 +370,12 @@
     </div>
     <div id="memo-edit-view" style="display:none"></div>
   </div>
+
+  <div id="tab-routine" style="display:none">
+    <div id="routine-section"></div>
+  </div>
+
+  <div class="status sync" id="status"></div>
 
   <div class="made-by">made by x3phyr</div>
 </div>
@@ -451,8 +447,7 @@ let editingId = null;
 let dueEditId = null;
 let routineForm = null;
 let undoStack = [];
-let showCompleted = true;
-let showRoutines = true;
+let showCompleted = false;
 let modalAction = null;
 let loaded = false;
 let memosLoaded = false;
@@ -485,7 +480,7 @@ function updateClock(){
     `${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 (${DAYS[n.getDay()]}) ${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
 }
 setInterval(updateClock, 1000);
-setInterval(() => { if(currentTab === 'check' && !editingId && !dueEditId && !routineForm) render(); }, 60000);
+setInterval(() => { if(!editingId && !dueEditId && !routineForm && currentTab !== 'memo') render(); }, 60000);
 updateClock();
 
 function fmtTime(ts){
@@ -541,15 +536,18 @@ function autoResize(ta){
 function showTab(name){
   currentTab = name;
   try { localStorage.setItem(TAB_KEY, name); } catch(e){}
-  $('tab-check').style.display = name === 'check' ? '' : 'none';
-  $('tab-memo').style.display = name === 'memo' ? '' : 'none';
-  $('undo-btn').style.display = name === 'check' ? '' : 'none';
-  $('tab-btn-check').classList.toggle('active', name === 'check');
-  $('tab-btn-memo').classList.toggle('active', name === 'memo');
+  ['check','sched','memo','routine'].forEach(t => {
+    $('tab-' + t).style.display = name === t ? '' : 'none';
+    $('tab-btn-' + t).classList.toggle('active', name === t);
+  });
+  $('undo-btn').style.display = name === 'memo' ? 'none' : '';
   if(name === 'memo') renderMemo();
+  else render();
 }
 $('tab-btn-check').onclick = () => showTab('check');
+$('tab-btn-sched').onclick = () => showTab('sched');
 $('tab-btn-memo').onclick = () => showTab('memo');
+$('tab-btn-routine').onclick = () => showTab('routine');
 
 /* ============ 초기화 ============ */
 
@@ -570,7 +568,7 @@ if(!firebaseConfig.apiKey || !firebaseConfig.projectId){
 
 try {
   const savedTab = localStorage.getItem(TAB_KEY);
-  if(savedTab === 'memo') showTab('memo');
+  if(savedTab && ['check','sched','memo','routine'].includes(savedTab) && savedTab !== 'check') showTab(savedTab);
 } catch(e){}
 
 function startFirebase(){
@@ -609,7 +607,7 @@ function startFirebase(){
       state = {
         items: (data.items || []).map(i => { const o = { id: i.id, text: i.text }; if(i.due) o.due = i.due; return o; }),
         completed: (data.completed || []).map(c => { const o = { id: c.id, text: c.text, doneAt: c.doneAt }; if(c.due) o.due = c.due; if(c.routine) o.routine = true; return o; }),
-        routines: (data.routines || []).map(r => ({ id: r.id, text: r.text, intervalN: r.intervalN, intervalUnit: r.intervalUnit, nextDue: r.nextDue }))
+        routines: (data.routines || []).map(r => { const o = { id: r.id, text: r.text, intervalN: r.intervalN, intervalUnit: r.intervalUnit, nextDue: r.nextDue }; if(r.lastDone) o.lastDone = r.lastDone; return o; })
       };
       loaded = true;
       saveLocalSnapshot(state);
@@ -671,19 +669,147 @@ function undo(){
 }
 
 function render(){
-  renderList();
+  renderChecklist();
+  renderSchedule();
   renderRoutines();
   renderCompleted();
   $('undo-btn').disabled = undoStack.length === 0;
 }
 
-/* ============ 진행 목록 ============ */
+/* ============ 공통 항목 렌더 ============ */
 
-function renderList(){
+function renderItemInto(root, item, withDrag){
+  const row = document.createElement('div');
+  row.className = 'item';
+
+  if(editingId === item.id){
+    row.classList.add('editing');
+    const input = document.createElement('textarea');
+    input.className = 'edit-input';
+    input.rows = 1;
+    input.value = item.text;
+
+    const commit = () => {
+      const v = input.value.trim();
+      if(v && v !== item.text){
+        mutate(() => { item.text = v; editingId = null; });
+      } else {
+        editingId = null; render();
+      }
+    };
+    const cancel = () => { editingId = null; render(); };
+    input.onkeydown = e => {
+      if(e.key === 'Enter' && !e.shiftKey && !isTouch){ e.preventDefault(); commit(); }
+      if(e.key === 'Escape') cancel();
+    };
+    input.oninput = () => autoResize(input);
+    row.appendChild(input);
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'icon-btn save';
+    saveBtn.innerHTML = ICON_SAVE;
+    saveBtn.setAttribute('aria-label', '저장');
+    saveBtn.onclick = commit;
+    row.appendChild(saveBtn);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'icon-btn cancel';
+    cancelBtn.innerHTML = ICON_X;
+    cancelBtn.setAttribute('aria-label', '취소');
+    cancelBtn.onclick = cancel;
+    row.appendChild(cancelBtn);
+
+    root.appendChild(row);
+    setTimeout(() => { input.focus(); autoResize(input); input.setSelectionRange(input.value.length, input.value.length); }, 0);
+    return;
+  }
+
+  if(withDrag){
+    row.dataset.itemId = item.id;
+    const handle = document.createElement('div');
+    handle.className = 'drag-handle';
+    handle.innerHTML = ICON_DRAG;
+    handle.setAttribute('aria-label', '순서 변경');
+    row.appendChild(handle);
+    initDrag(handle, row, root);
+  }
+
+  const cb = document.createElement('div');
+  cb.className = 'checkbox';
+  cb.setAttribute('role', 'button');
+  cb.setAttribute('aria-label', '완료');
+  cb.onclick = () => completeItem(item.id);
+  row.appendChild(cb);
+
+  const text = document.createElement('span');
+  text.className = 'item-text';
+  text.textContent = item.text;
+
+  const main = document.createElement('div');
+  main.className = 'item-main';
+  main.appendChild(text);
+
+  if(item.due){
+    const overdue = item.due < Date.now();
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'due-badge-row';
+
+    const badge = document.createElement('div');
+    badge.className = 'due-badge' + (overdue ? ' overdue' : '');
+    badge.innerHTML = ICON_CLOCK + '<span>' + fmtDue(item.due) + '</span>';
+    badgeRow.appendChild(badge);
+
+    const calBtn = document.createElement('button');
+    calBtn.className = 'due-cal-btn';
+    calBtn.innerHTML = ICON_CAL + '캘린더';
+    calBtn.setAttribute('aria-label', '캘린더에 추가');
+    calBtn.onclick = () => downloadICS(item);
+    badgeRow.appendChild(calBtn);
+
+    main.appendChild(badgeRow);
+  }
+  row.appendChild(main);
+
+  const dueBtn = document.createElement('button');
+  const overdueNow = item.due && item.due < Date.now();
+  dueBtn.className = 'icon-btn due' + (item.due ? (overdueNow ? ' overdue' : ' set') : '');
+  dueBtn.innerHTML = ICON_CLOCK;
+  dueBtn.setAttribute('aria-label', '일정 지정');
+  dueBtn.onclick = () => { dueEditId = (dueEditId === item.id ? null : item.id); render(); };
+  row.appendChild(dueBtn);
+
+  const editBtn = document.createElement('button');
+  editBtn.className = 'icon-btn edit';
+  editBtn.innerHTML = ICON_EDIT;
+  editBtn.setAttribute('aria-label', '수정');
+  editBtn.onclick = () => { editingId = item.id; render(); };
+  row.appendChild(editBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'icon-btn del';
+  delBtn.innerHTML = ICON_X;
+  delBtn.setAttribute('aria-label', '삭제');
+  delBtn.onclick = () => mutate(() => {
+    state.items = state.items.filter(i => i.id !== item.id);
+  });
+  row.appendChild(delBtn);
+
+  root.appendChild(row);
+
+  if(dueEditId === item.id){
+    root.appendChild(buildDueForm(item));
+  }
+}
+
+/* ============ 체크리스트 탭 (일정 없는 항목) ============ */
+
+function renderChecklist(){
   const root = $('list');
   root.innerHTML = '';
 
-  if(state.items.length === 0){
+  const plain = state.items.filter(i => !i.due);
+
+  if(plain.length === 0){
     const empty = document.createElement('div');
     empty.className = 'empty';
     empty.textContent = '항목이 없어. 아래에서 추가해봐.';
@@ -691,127 +817,29 @@ function renderList(){
     return;
   }
 
-  state.items.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'item';
-
-    if(editingId === item.id){
-      row.classList.add('editing');
-      const input = document.createElement('textarea');
-      input.className = 'edit-input';
-      input.rows = 1;
-      input.value = item.text;
-
-      const commit = () => {
-        const v = input.value.trim();
-        if(v && v !== item.text){
-          mutate(() => { item.text = v; editingId = null; });
-        } else {
-          editingId = null; render();
-        }
-      };
-      const cancel = () => { editingId = null; render(); };
-      input.onkeydown = e => {
-        if(e.key === 'Enter' && !e.shiftKey && !isTouch){ e.preventDefault(); commit(); }
-        if(e.key === 'Escape') cancel();
-      };
-      input.oninput = () => autoResize(input);
-      row.appendChild(input);
-
-      const saveBtn = document.createElement('button');
-      saveBtn.className = 'icon-btn save';
-      saveBtn.innerHTML = ICON_SAVE;
-      saveBtn.setAttribute('aria-label', '저장');
-      saveBtn.onclick = commit;
-      row.appendChild(saveBtn);
-
-      const cancelBtn = document.createElement('button');
-      cancelBtn.className = 'icon-btn cancel';
-      cancelBtn.innerHTML = ICON_X;
-      cancelBtn.setAttribute('aria-label', '취소');
-      cancelBtn.onclick = cancel;
-      row.appendChild(cancelBtn);
-
-      root.appendChild(row);
-      setTimeout(() => { input.focus(); autoResize(input); input.setSelectionRange(input.value.length, input.value.length); }, 0);
-    } else {
-      row.dataset.itemId = item.id;
-
-      const handle = document.createElement('div');
-      handle.className = 'drag-handle';
-      handle.innerHTML = ICON_DRAG;
-      handle.setAttribute('aria-label', '순서 변경');
-      row.appendChild(handle);
-
-      const cb = document.createElement('div');
-      cb.className = 'checkbox';
-      cb.setAttribute('role', 'button');
-      cb.setAttribute('aria-label', '완료');
-      cb.onclick = () => completeItem(item.id);
-      row.appendChild(cb);
-
-      const text = document.createElement('span');
-      text.className = 'item-text';
-      text.textContent = item.text;
-
-      const main = document.createElement('div');
-      main.className = 'item-main';
-      main.appendChild(text);
-
-      if(item.due){
-        const overdue = item.due < Date.now();
-        const badgeRow = document.createElement('div');
-        badgeRow.className = 'due-badge-row';
-
-        const badge = document.createElement('div');
-        badge.className = 'due-badge' + (overdue ? ' overdue' : '');
-        badge.innerHTML = ICON_CLOCK + '<span>' + fmtDue(item.due) + '</span>';
-        badgeRow.appendChild(badge);
-
-        const calBtn = document.createElement('button');
-        calBtn.className = 'due-cal-btn';
-        calBtn.innerHTML = ICON_CAL + '캘린더';
-        calBtn.setAttribute('aria-label', '캘린더에 추가');
-        calBtn.onclick = () => downloadICS(item);
-        badgeRow.appendChild(calBtn);
-
-        main.appendChild(badgeRow);
-      }
-      row.appendChild(main);
-
-      const dueBtn = document.createElement('button');
-      const overdueNow = item.due && item.due < Date.now();
-      dueBtn.className = 'icon-btn due' + (item.due ? (overdueNow ? ' overdue' : ' set') : '');
-      dueBtn.innerHTML = ICON_CLOCK;
-      dueBtn.setAttribute('aria-label', '일정 지정');
-      dueBtn.onclick = () => { dueEditId = (dueEditId === item.id ? null : item.id); render(); };
-      row.appendChild(dueBtn);
-
-      const editBtn = document.createElement('button');
-      editBtn.className = 'icon-btn edit';
-      editBtn.innerHTML = ICON_EDIT;
-      editBtn.setAttribute('aria-label', '수정');
-      editBtn.onclick = () => { editingId = item.id; render(); };
-      row.appendChild(editBtn);
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'icon-btn del';
-      delBtn.innerHTML = ICON_X;
-      delBtn.setAttribute('aria-label', '삭제');
-      delBtn.onclick = () => mutate(() => {
-        state.items = state.items.filter(i => i.id !== item.id);
-      });
-      row.appendChild(delBtn);
-
-      root.appendChild(row);
-      initDrag(handle, row);
-
-      if(dueEditId === item.id){
-        root.appendChild(buildDueForm(item));
-      }
-    }
-  });
+  plain.forEach(item => renderItemInto(root, item, true));
 }
+
+/* ============ 일정 탭 (일정 있는 항목, 날짜순) ============ */
+
+function renderSchedule(){
+  const root = $('sched-list');
+  root.innerHTML = '';
+
+  const scheduled = state.items.filter(i => i.due).sort((a,b) => a.due - b.due);
+
+  if(scheduled.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '일정이 없어. 아래에서 날짜와 함께 추가해봐.';
+    root.appendChild(empty);
+    return;
+  }
+
+  scheduled.forEach(item => renderItemInto(root, item, false));
+}
+
+/* ============ ICS ============ */
 
 function escapeICS(s){
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -923,14 +951,14 @@ function buildDueForm(item){
 
 /* ============ 드래그 정렬 ============ */
 
-function initDrag(handle, row){
+function initDrag(handle, row, listRoot){
   let dragging = false;
   let rows = [];
 
   handle.addEventListener('pointerdown', e => {
     e.preventDefault();
     dragging = true;
-    rows = Array.from($('list').querySelectorAll('.item[data-item-id]'));
+    rows = Array.from(listRoot.querySelectorAll('.item[data-item-id]'));
     row.classList.add('dragging');
     handle.setPointerCapture(e.pointerId);
 
@@ -1014,7 +1042,9 @@ function completeRoutine(id){
   const r = state.routines.find(x => x.id === id);
   if(!r) return;
   mutate(() => {
-    state.completed.push({ id: 'rc_' + Date.now(), text: r.text, doneAt: Date.now(), routine: true });
+    const now = Date.now();
+    state.completed.push({ id: 'rc_' + now, text: r.text, doneAt: now, routine: true });
+    r.lastDone = now;
     r.nextDue = addInterval(todayStart(), r.intervalN, r.intervalUnit);
   });
 }
@@ -1024,25 +1054,21 @@ function renderRoutines(){
   sec.innerHTML = '';
 
   const header = document.createElement('div');
-  header.className = 'sec-header';
+  header.className = 'sec-header flat';
 
-  const titleBtn = document.createElement('button');
-  titleBtn.className = 'sec-title';
-  titleBtn.innerHTML =
-    '<span class="chev' + (showRoutines ? '' : ' collapsed') + '">' + ICON_CHEV + '</span>' +
-    '반복 작업 <span class="sec-count">' + state.routines.length + '</span>';
-  titleBtn.onclick = () => { showRoutines = !showRoutines; render(); };
-  header.appendChild(titleBtn);
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'sec-title';
+  titleSpan.style.cursor = 'default';
+  titleSpan.innerHTML = '반복 작업 <span class="sec-count">' + state.routines.length + '</span>';
+  header.appendChild(titleSpan);
 
   const addBtn = document.createElement('button');
   addBtn.className = 'sec-action';
   addBtn.textContent = '+ 추가';
-  addBtn.onclick = () => { routineForm = 'new'; showRoutines = true; render(); };
+  addBtn.onclick = () => { routineForm = 'new'; render(); };
   header.appendChild(addBtn);
 
   sec.appendChild(header);
-
-  if(!showRoutines) return;
 
   if(routineForm === 'new'){
     sec.appendChild(buildRoutineForm(null));
@@ -1051,7 +1077,6 @@ function renderRoutines(){
   if(state.routines.length === 0 && routineForm !== 'new'){
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.style.padding = '18px 0';
     empty.textContent = '몇 주 · 몇 개월 주기로 반복되는 일을 등록해봐.';
     sec.appendChild(empty);
     return;
@@ -1091,7 +1116,10 @@ function renderRoutines(){
 
     const meta = document.createElement('div');
     meta.className = 'rt-meta' + (overdue ? ' overdue' : '');
-    meta.innerHTML = ICON_REPEAT + '<span>' + r.intervalN + UNIT_LABEL[r.intervalUnit] + '마다 · ' + fmtDateOnly(r.nextDue) + ' (' + dText + ')</span>';
+    let metaHtml = ICON_CLOCK + '<span>' + r.intervalN + UNIT_LABEL[r.intervalUnit] + '마다';
+    if(r.lastDone) metaHtml += ' · <span class="rt-last">마지막 ' + fmtDateOnly(r.lastDone) + '</span>';
+    metaHtml += ' · 다음 ' + fmtDateOnly(r.nextDue) + ' (' + dText + ')</span>';
+    meta.innerHTML = metaHtml;
     main.appendChild(meta);
 
     row.appendChild(main);
@@ -1598,41 +1626,37 @@ $('undo-btn').onclick = undo;
 
 /* ============ 항목 추가 ============ */
 
-let addDueOpen = false;
-
-$('add-due-toggle').onclick = () => {
-  addDueOpen = !addDueOpen;
-  $('add-due-form').classList.toggle('show', addDueOpen);
-  $('add-due-toggle').classList.toggle('on', addDueOpen);
-  if(addDueOpen && !$('add-date').value){
-    $('add-date').value = dateInputValue(Date.now());
-  }
-};
-
 function addItem(){
   const inp = $('new-input');
   const v = inp.value.trim();
   if(!v) return;
-  const item = { id: 'item_' + Date.now(), text: v };
-  if(addDueOpen && $('add-date').value){
-    item.due = new Date($('add-date').value + 'T' + ($('add-time').value || '00:00')).getTime();
-  }
-  mutate(() => { state.items.push(item); });
+  mutate(() => { state.items.push({ id: 'item_' + Date.now(), text: v }); });
   inp.value = '';
   autoResize(inp);
-  if(addDueOpen){
-    addDueOpen = false;
-    $('add-due-form').classList.remove('show');
-    $('add-due-toggle').classList.remove('on');
-    $('add-date').value = '';
-    $('add-time').value = '09:00';
-  }
 }
 $('add-btn').onclick = addItem;
 $('new-input').onkeydown = e => {
   if(e.key === 'Enter' && !e.shiftKey && !isTouch){ e.preventDefault(); addItem(); }
 };
 $('new-input').oninput = () => autoResize($('new-input'));
+
+function addSchedItem(){
+  const inp = $('sched-input');
+  const v = inp.value.trim();
+  if(!v) return;
+  const dateV = $('sched-date').value;
+  if(!dateV) return;
+  const due = new Date(dateV + 'T' + ($('sched-time').value || '00:00')).getTime();
+  mutate(() => { state.items.push({ id: 'item_' + Date.now(), text: v, due }); });
+  inp.value = '';
+  autoResize(inp);
+}
+$('sched-add-btn').onclick = addSchedItem;
+$('sched-input').onkeydown = e => {
+  if(e.key === 'Enter' && !e.shiftKey && !isTouch){ e.preventDefault(); addSchedItem(); }
+};
+$('sched-input').oninput = () => autoResize($('sched-input'));
+$('sched-date').value = dateInputValue(Date.now());
 </script>
 </body>
 </html>
