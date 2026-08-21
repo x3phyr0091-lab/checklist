@@ -83,6 +83,59 @@
   }
   .due-cal-btn svg { width: 11px; height: 11px; }
   .due-cal-btn:active { color: #E8E6DF; background: #222325; }
+  .due-live { color: #E8734A; font-weight: 600; }
+  .item-main.tappable, .rt-main.tappable { cursor: pointer; }
+  .note-preview {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11.5px; color: #6E6C64; margin-top: 3px;
+    overflow: hidden;
+  }
+  .note-preview svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .note-preview span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item.note-open, .rt-item.note-open { background: #1D1E20; border-bottom-color: #1D1E20; }
+  .note-panel {
+    background: #1D1E20; border-bottom: 1px solid #2A2B2D;
+    padding: 2px 12px 14px;
+  }
+  .note-view {
+    font-size: 14px; line-height: 1.6; color: #C9C7BF;
+    white-space: pre-wrap; word-break: break-all; padding: 4px 2px 10px;
+  }
+  .note-view.empty { color: #6E6C64; }
+  .note-panel textarea {
+    width: 100%; box-sizing: border-box; min-height: 84px;
+    background: #17181A; border: 1px solid #343537; border-radius: 9px;
+    color: #F2F1EC; font-size: 14px; font-family: inherit; outline: none;
+    padding: 10px 12px; line-height: 1.6; resize: none; overflow: hidden;
+    margin: 4px 0 10px;
+  }
+  .note-panel textarea:focus { border-color: #E8734A; }
+  .note-panel textarea::placeholder { color: #6E6C64; }
+  .note-btns { display: flex; gap: 8px; }
+  .note-btns button {
+    flex: 1; height: 36px; border-radius: 9px; border: none;
+    font-size: 13px; font-family: inherit; cursor: pointer; font-weight: 600;
+  }
+  .time-pick { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+  .time-pick .colon { color: #6E6C64; font-size: 14px; flex-shrink: 0; }
+  select.time-part {
+    flex: 1; min-width: 0; height: 40px; padding: 0 2px;
+    background: #17181A; border: 1px solid #343537; border-radius: 9px;
+    color: #F2F1EC; font-size: 14px; font-family: inherit; outline: none;
+    color-scheme: dark; text-align: center; text-align-last: center;
+    font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none;
+  }
+  .sched-dt select.time-part, .sched-end-row select.time-part { height: 42px; }
+  .due-form-label { font-size: 12px; color: #8B8981; width: 26px; flex-shrink: 0; align-self: center; }
+  .due-end-toggle {
+    width: 100%; background: none; border: 1px dashed #343537; border-radius: 9px;
+    color: #8B8981; font-size: 12px; font-family: inherit;
+    padding: 8px 0; cursor: pointer;
+  }
+  .due-end-toggle:active { color: #E8E6DF; background: #222325; }
+  .sched-end-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .sched-end-row .due-form-label { width: 26px; }
+  .sched-end-row input { flex: 1; height: 42px; padding: 0 10px; }
   .edit-input {
     flex: 1; padding: 8px 12px;
     background: #222325; border: 1px solid #E8734A; border-radius: 9px;
@@ -112,7 +165,8 @@
   .due-form-row { display: flex; gap: 8px; }
   .due-form input[type="date"], .due-form input[type="time"],
   .rt-form input[type="date"], .rt-form input[type="number"], .rt-form select, .rt-form textarea,
-  .sched-dt input[type="date"], .sched-dt input[type="time"] {
+  .sched-dt input[type="date"], .sched-dt input[type="time"],
+  .sched-end-row input[type="date"], .sched-end-row input[type="time"] {
     background: #17181A; border: 1px solid #343537; border-radius: 9px;
     color: #F2F1EC; font-size: 14px; font-family: inherit; outline: none;
     color-scheme: dark;
@@ -285,6 +339,53 @@
     text-align: center; font-size: 11px; color: #4E4D49;
     margin-top: 34px; letter-spacing: 0.8px;
   }
+  /* ===== PIN 잠금 ===== */
+  .lock-screen {
+    position: fixed; inset: 0; background: #17181A;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 500; padding: 24px;
+  }
+  .lock-icon {
+    width: 58px; height: 58px; color: #E8734A; margin-bottom: 18px;
+  }
+  .lock-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .lock-sub { font-size: 13px; color: #8B8981; margin-bottom: 26px; }
+  .pin-dots { display: flex; gap: 14px; margin-bottom: 30px; }
+  .pin-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid #5A5850; transition: all .15s;
+  }
+  .pin-dot.filled { background: #E8734A; border-color: #E8734A; }
+  .lock-screen.shake .pin-dots { animation: shake .4s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)}
+    40%{transform:translateX(9px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+  }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 74px); gap: 14px; }
+  .pin-key {
+    width: 74px; height: 74px; border-radius: 50%;
+    background: #222325; border: 1px solid #2E2F32;
+    color: #F2F1EC; font-size: 24px; font-family: inherit; font-weight: 500;
+    cursor: pointer;
+  }
+  .pin-key:active { background: #2E2F32; }
+  .pin-key.blank { background: none; border: none; cursor: default; }
+  .pin-key.fn { font-size: 14px; color: #8B8981; }
+  .lock-err { font-size: 13px; color: #E8734A; height: 18px; margin-top: 16px; }
+  .pin-setup-note { font-size: 12px; color: #6E6C64; margin-top: 20px; text-align: center; line-height: 1.6; }
+  .faceid-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 24px; background: #222325; border: 1px solid #343537;
+    border-radius: 11px; color: #C9C7BF; font-size: 14px; font-family: inherit;
+    padding: 12px 20px; cursor: pointer;
+  }
+  .faceid-btn svg { width: 19px; height: 19px; color: #E8734A; }
+  .faceid-btn:active { background: #2A2B2D; }
+  .lock-btn {
+    margin-top: 22px; background: none; border: 1px solid #343537;
+    border-radius: 9px; color: #8B8981; font-size: 12.5px; font-family: inherit;
+    padding: 8px 14px; cursor: pointer;
+  }
   .banner {
     background: #3A1E18; border: 1px solid #6E3A2A; border-radius: 10px;
     padding: 14px; margin-bottom: 20px; font-size: 13px; line-height: 1.6;
@@ -314,7 +415,20 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="lock-screen" id="lock-screen">
+  <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </svg>
+  <div class="lock-title" id="lock-title">잠금 해제</div>
+  <div class="lock-sub" id="lock-sub">PIN 4자리를 입력해줘</div>
+  <div class="pin-dots" id="pin-dots"></div>
+  <div class="pin-pad" id="pin-pad"></div>
+  <div class="lock-err" id="lock-err"></div>
+  <div id="faceid-slot"></div>
+  <div class="pin-setup-note" id="pin-note"></div>
+</div>
+
+<div class="wrap" id="app-wrap" style="display:none">
   <div class="banner" id="config-banner">
     Firebase 설정이 아직 안 됐어. 아래 <b>&lt;script&gt;</b> 안의 <b>firebaseConfig</b> 값을 네 프로젝트 걸로 채워야 동기화가 작동해.
   </div>
@@ -357,7 +471,20 @@
     </div>
     <div class="sched-dt">
       <input type="date" id="sched-date">
-      <input type="time" id="sched-time" value="09:00">
+      <div class="time-pick">
+        <select class="time-part" id="sched-hour"></select><span class="colon">:</span><select class="time-part" id="sched-min"></select>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <button class="due-end-toggle" id="sched-end-toggle">＋ 종료일 (여러 날 일정)</button>
+    </div>
+    <div class="sched-end-row" id="sched-end-row" style="display:none">
+      <span class="due-form-label">종료</span>
+      <input type="date" id="sched-end-date">
+      <div class="time-pick">
+        <select class="time-part" id="sched-end-hour"></select><span class="colon">:</span><select class="time-part" id="sched-end-min"></select>
+      </div>
+      <button class="icon-btn del" id="sched-end-del" aria-label="종료일 삭제">✕</button>
     </div>
   </div>
 
@@ -376,6 +503,10 @@
   </div>
 
   <div class="status sync" id="status"></div>
+
+  <div style="text-align:center; margin-top:26px;">
+    <button id="lock-now-btn" style="background:none; border:1px solid #2A2B2D; border-radius:9px; color:#5F5E5A; font-size:12px; font-family:inherit; padding:7px 14px; cursor:pointer;">잠그기</button>
+  </div>
 
   <div class="made-by">made by x3phyr</div>
 </div>
@@ -446,6 +577,8 @@ let memos = [];
 let editingId = null;
 let dueEditId = null;
 let routineForm = null;
+let noteOpenId = null;
+let noteEditing = false;
 let undoStack = [];
 let showCompleted = false;
 let modalAction = null;
@@ -469,6 +602,8 @@ const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 
+const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>';
+
 const DAYS = ['일','월','화','수','목','금','토'];
 const UNIT_LABEL = { day: '일', week: '주', month: '개월' };
 
@@ -480,7 +615,7 @@ function updateClock(){
     `${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 (${DAYS[n.getDay()]}) ${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
 }
 setInterval(updateClock, 1000);
-setInterval(() => { if(!editingId && !dueEditId && !routineForm && currentTab !== 'memo') render(); }, 60000);
+setInterval(() => { if(!editingId && !dueEditId && !routineForm && !noteEditing && currentTab !== 'memo') render(); }, 60000);
 updateClock();
 
 function fmtTime(ts){
@@ -493,6 +628,26 @@ function fmtDue(ts){
   const now = new Date();
   const y = n.getFullYear() === now.getFullYear() ? '' : (n.getFullYear() + '.');
   return `${y}${n.getMonth()+1}.${n.getDate()} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
+}
+
+function sameDay(a, b){
+  const x = new Date(a), y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
+/* 기간 표기: 같은 날이면 "8.12 09:00 ~ 18:00", 날짜가 넘어가면 "8.12 09:00 ~ 8.14 18:00" */
+function fmtDueRange(start, end){
+  if(!end) return fmtDue(start);
+  if(sameDay(start, end)){
+    const e = new Date(end);
+    return fmtDue(start) + ' ~ ' + pad(e.getHours()) + ':' + pad(e.getMinutes());
+  }
+  return fmtDue(start) + ' ~ ' + fmtDue(end);
+}
+
+/* 일정의 실제 끝 시각 (종료일 없으면 시작 시각) */
+function dueEndOf(item){
+  return item.dueEnd || item.due;
 }
 
 function fmtDateOnly(ts){
@@ -513,6 +668,47 @@ function addInterval(baseTs, n, unit){
   else if(unit === 'week') d.setDate(d.getDate() + n*7);
   else d.setMonth(d.getMonth() + n);
   return d.getTime();
+}
+
+/* 시간 입력: 기기 언어와 무관하게 24시간제 고정, 분은 5분 단위 */
+function fillTimeSelects(hs, ms, hh, mm){
+  hs.innerHTML = '';
+  ms.innerHTML = '';
+  for(let h = 0; h < 24; h++){
+    const o = document.createElement('option');
+    o.value = pad(h); o.textContent = pad(h);
+    hs.appendChild(o);
+  }
+  for(let m = 0; m < 60; m += 5){
+    const o = document.createElement('option');
+    o.value = pad(m); o.textContent = pad(m);
+    ms.appendChild(o);
+  }
+  hs.value = pad(Math.max(0, Math.min(23, hh | 0)));
+  ms.value = pad(Math.min(55, Math.round((mm || 0) / 5) * 5));
+}
+
+function buildTimePick(hh, mm){
+  const wrap = document.createElement('div');
+  wrap.className = 'time-pick';
+  const hs = document.createElement('select');
+  hs.className = 'time-part';
+  const colon = document.createElement('span');
+  colon.className = 'colon';
+  colon.textContent = ':';
+  const ms = document.createElement('select');
+  ms.className = 'time-part';
+  wrap.appendChild(hs);
+  wrap.appendChild(colon);
+  wrap.appendChild(ms);
+  fillTimeSelects(hs, ms, hh, mm);
+  wrap.hourSel = hs;
+  wrap.minSel = ms;
+  return wrap;
+}
+
+function timeVal(pick){
+  return pick.hourSel.value + ':' + pick.minSel.value;
 }
 
 function dateInputValue(ts){
@@ -663,6 +859,8 @@ function undo(){
   editingId = null;
   dueEditId = null;
   routineForm = null;
+  noteOpenId = null;
+  noteEditing = false;
   saveLocalSnapshot(state);
   window.__save();
   render();
@@ -750,28 +948,43 @@ function renderItemInto(root, item, withDrag){
   main.appendChild(text);
 
   if(item.due){
-    const overdue = item.due < Date.now();
+    const nowTs = Date.now();
+    const endTs = dueEndOf(item);
+    const overdue = endTs < nowTs;
+    const ongoing = !!item.dueEnd && item.due <= nowTs && nowTs <= item.dueEnd;
     const badgeRow = document.createElement('div');
     badgeRow.className = 'due-badge-row';
 
     const badge = document.createElement('div');
     badge.className = 'due-badge' + (overdue ? ' overdue' : '');
-    badge.innerHTML = ICON_CLOCK + '<span>' + fmtDue(item.due) + '</span>';
+    badge.innerHTML = ICON_CLOCK + '<span>' + fmtDueRange(item.due, item.dueEnd)
+      + (ongoing ? ' · <span class="due-live">진행중</span>' : '') + '</span>';
     badgeRow.appendChild(badge);
 
     const calBtn = document.createElement('button');
     calBtn.className = 'due-cal-btn';
     calBtn.innerHTML = ICON_CAL + '캘린더';
     calBtn.setAttribute('aria-label', '캘린더에 추가');
-    calBtn.onclick = () => downloadICS(item);
+    calBtn.onclick = e => { e.stopPropagation(); downloadICS(item); };
     badgeRow.appendChild(calBtn);
 
     main.appendChild(badgeRow);
   }
+
+  if(item.note && noteOpenId !== item.id){
+    const np = document.createElement('div');
+    np.className = 'note-preview';
+    np.innerHTML = ICON_NOTE + '<span></span>';
+    np.querySelector('span').textContent = item.note.split('\n')[0];
+    main.appendChild(np);
+  }
+  main.classList.add('tappable');
+  main.onclick = () => toggleNote(item.id, item.note);
+
   row.appendChild(main);
 
   const dueBtn = document.createElement('button');
-  const overdueNow = item.due && item.due < Date.now();
+  const overdueNow = item.due && dueEndOf(item) < Date.now();
   dueBtn.className = 'icon-btn due' + (item.due ? (overdueNow ? ' overdue' : ' set') : '');
   dueBtn.innerHTML = ICON_CLOCK;
   dueBtn.setAttribute('aria-label', '일정 지정');
@@ -794,11 +1007,120 @@ function renderItemInto(root, item, withDrag){
   });
   row.appendChild(delBtn);
 
+  if(noteOpenId === item.id) row.classList.add('note-open');
+
   root.appendChild(row);
+
+  if(noteOpenId === item.id){
+    root.appendChild(buildNoteForm(item));
+  }
 
   if(dueEditId === item.id){
     root.appendChild(buildDueForm(item));
   }
+}
+
+/* ============ 상세 메모 ============ */
+
+function toggleNote(id, hasNote){
+  if(noteOpenId === id){
+    noteOpenId = null;
+    noteEditing = false;
+  } else {
+    noteOpenId = id;
+    noteEditing = !hasNote;   // 메모가 없으면 바로 입력 모드
+  }
+  render();
+}
+
+function buildNoteForm(obj){
+  const wrap = document.createElement('div');
+  wrap.className = 'note-panel';
+
+  if(!noteEditing){
+    const view = document.createElement('div');
+    view.className = 'note-view' + (obj.note ? '' : ' empty');
+    view.textContent = obj.note || '메모 없음';
+    wrap.appendChild(view);
+
+    const btns = document.createElement('div');
+    btns.className = 'note-btns';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'due-save';
+    editBtn.textContent = obj.note ? '수정' : '메모 쓰기';
+    editBtn.onclick = () => { noteEditing = true; render(); };
+    btns.appendChild(editBtn);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'due-cancel';
+    closeBtn.textContent = '닫기';
+    closeBtn.onclick = () => { noteOpenId = null; render(); };
+    btns.appendChild(closeBtn);
+
+    wrap.appendChild(btns);
+    return wrap;
+  }
+
+  const ta = document.createElement('textarea');
+  ta.placeholder = '상세 설명, 준비물, 링크 등 자유롭게';
+  ta.value = obj.note || '';
+  ta.oninput = () => autoResize(ta);
+  wrap.appendChild(ta);
+
+  const commit = () => {
+    const v = ta.value.trim();
+    noteEditing = false;
+    if(!v) noteOpenId = null;
+    mutate(() => { if(v) obj.note = v; else delete obj.note; });
+  };
+  const cancel = () => {
+    noteEditing = false;
+    if(!obj.note) noteOpenId = null;
+    render();
+  };
+
+  ta.onkeydown = e => {
+    if(e.key === 'Escape'){ e.preventDefault(); cancel(); }
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); commit(); }
+  };
+
+  const btns = document.createElement('div');
+  btns.className = 'note-btns';
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'due-save';
+  saveBtn.textContent = '저장';
+  saveBtn.onclick = commit;
+  btns.appendChild(saveBtn);
+
+  if(obj.note){
+    const delBtn = document.createElement('button');
+    delBtn.className = 'due-clear';
+    delBtn.textContent = '메모 삭제';
+    delBtn.onclick = () => {
+      noteEditing = false;
+      noteOpenId = null;
+      mutate(() => { delete obj.note; });
+    };
+    btns.appendChild(delBtn);
+  }
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.className = 'due-cancel';
+  cancelBtn.textContent = '취소';
+  cancelBtn.onclick = cancel;
+  btns.appendChild(cancelBtn);
+
+  wrap.appendChild(btns);
+
+  setTimeout(() => {
+    autoResize(ta);
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }, 0);
+
+  return wrap;
 }
 
 /* ============ 체크리스트 탭 (일정 없는 항목) ============ */
@@ -826,7 +1148,7 @@ function renderSchedule(){
   const root = $('sched-list');
   root.innerHTML = '';
 
-  const scheduled = state.items.filter(i => i.due).sort((a,b) => a.due - b.due);
+  const scheduled = state.items.filter(i => i.due).sort((a,b) => (a.due - b.due) || (dueEndOf(a) - dueEndOf(b)));
 
   if(scheduled.length === 0){
     const empty = document.createElement('div');
@@ -860,7 +1182,7 @@ function downloadICS(item){
     'UID:' + item.id + '@x3phyr-checklist',
     'DTSTAMP:' + icsDate(Date.now()),
     'DTSTART:' + icsDate(item.due),
-    'DTEND:' + icsDate(item.due + 30*60000),
+    'DTEND:' + icsDate(item.dueEnd && item.dueEnd > item.due ? item.dueEnd : item.due + 30*60000),
     'SUMMARY:' + escapeICS(firstLine),
     'DESCRIPTION:' + escapeICS(item.text),
     'BEGIN:VALARM',
@@ -892,27 +1214,88 @@ function buildDueForm(item){
   wrap.style.padding = '4px 4px 14px 54px';
   wrap.style.borderBottom = '1px solid #2A2B2D';
 
+  let hasEnd = !!item.dueEnd;
+
+  /* --- 시작 --- */
   const row1 = document.createElement('div');
   row1.className = 'due-form-row';
 
+  const startLabel = document.createElement('span');
+  startLabel.className = 'due-form-label';
+  startLabel.textContent = '시작';
+  row1.appendChild(startLabel);
+
   const dateInput = document.createElement('input');
   dateInput.type = 'date';
-  const timeInput = document.createElement('input');
-  timeInput.type = 'time';
 
+  let timePick;
   if(item.due){
     const d = new Date(item.due);
     dateInput.value = dateInputValue(item.due);
-    timeInput.value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    timePick = buildTimePick(d.getHours(), d.getMinutes());
   } else {
     dateInput.value = dateInputValue(Date.now());
-    timeInput.value = '09:00';
+    timePick = buildTimePick(9, 0);
   }
 
   row1.appendChild(dateInput);
-  row1.appendChild(timeInput);
+  row1.appendChild(timePick);
   wrap.appendChild(row1);
 
+  /* --- 종료 --- */
+  const row2 = document.createElement('div');
+  row2.className = 'due-form-row';
+
+  const endLabel = document.createElement('span');
+  endLabel.className = 'due-form-label';
+  endLabel.textContent = '종료';
+  row2.appendChild(endLabel);
+
+  const endDate = document.createElement('input');
+  endDate.type = 'date';
+
+  let endPick;
+  if(item.dueEnd){
+    const e = new Date(item.dueEnd);
+    endDate.value = dateInputValue(item.dueEnd);
+    endPick = buildTimePick(e.getHours(), e.getMinutes());
+  } else {
+    endDate.value = dateInput.value;
+    endPick = buildTimePick(18, 0);
+  }
+
+  row2.appendChild(endDate);
+  row2.appendChild(endPick);
+
+  const endDel = document.createElement('button');
+  endDel.className = 'icon-btn del';
+  endDel.innerHTML = ICON_X;
+  endDel.setAttribute('aria-label', '종료일 없애기');
+  endDel.onclick = () => { hasEnd = false; syncEnd(); };
+  row2.appendChild(endDel);
+
+  wrap.appendChild(row2);
+
+  const toggleWrap = document.createElement('div');
+  const toggleBtn = document.createElement('button');
+  toggleBtn.className = 'due-end-toggle';
+  toggleBtn.textContent = '＋ 종료일 (여러 날 일정)';
+  toggleBtn.onclick = () => {
+    hasEnd = true;
+    if(!endDate.value) endDate.value = dateInput.value;
+    syncEnd();
+  };
+  toggleWrap.appendChild(toggleBtn);
+  wrap.appendChild(toggleWrap);
+
+  function syncEnd(){
+    row2.style.display = hasEnd ? 'flex' : 'none';
+    toggleWrap.style.display = hasEnd ? 'none' : 'block';
+    startLabel.style.display = hasEnd ? 'block' : 'none';
+  }
+  syncEnd();
+
+  /* --- 버튼 --- */
   const btnRow = document.createElement('div');
   btnRow.className = 'due-form-btns';
 
@@ -921,8 +1304,17 @@ function buildDueForm(item){
   saveBtn.textContent = '저장';
   saveBtn.onclick = () => {
     if(!dateInput.value) return;
-    const ts = new Date(dateInput.value + 'T' + (timeInput.value || '00:00')).getTime();
-    mutate(() => { item.due = ts; });
+    const ts = new Date(dateInput.value + 'T' + timeVal(timePick)).getTime();
+    let endTs = null;
+    if(hasEnd){
+      if(!endDate.value) return;
+      endTs = new Date(endDate.value + 'T' + timeVal(endPick)).getTime();
+      if(endTs <= ts){ setStatus('종료가 시작보다 빠르거나 같아', true); return; }
+    }
+    mutate(() => {
+      item.due = ts;
+      if(endTs) item.dueEnd = endTs; else delete item.dueEnd;
+    });
     dueEditId = null;
     render();
   };
@@ -931,7 +1323,7 @@ function buildDueForm(item){
   clearBtn.className = 'due-clear';
   clearBtn.textContent = '일정 없음';
   clearBtn.onclick = () => {
-    mutate(() => { delete item.due; });
+    mutate(() => { delete item.due; delete item.dueEnd; });
     dueEditId = null;
     render();
   };
@@ -1021,6 +1413,8 @@ function completeItem(id){
     state.items = state.items.filter(i => i.id !== id);
     const rec = { id: item.id, text: item.text, doneAt: Date.now() };
     if(item.due) rec.due = item.due;
+    if(item.dueEnd) rec.dueEnd = item.dueEnd;
+    if(item.note) rec.note = item.note;
     state.completed.push(rec);
   });
 }
@@ -1032,6 +1426,8 @@ function restoreItem(id){
     state.completed = state.completed.filter(x => x.id !== id);
     const item = { id: c.id, text: c.text };
     if(c.due) item.due = c.due;
+    if(c.dueEnd) item.dueEnd = c.dueEnd;
+    if(c.note) item.note = c.note;
     state.items.push(item);
   });
 }
@@ -1122,6 +1518,16 @@ function renderRoutines(){
     meta.innerHTML = metaHtml;
     main.appendChild(meta);
 
+    if(r.note && noteOpenId !== r.id){
+      const np = document.createElement('div');
+      np.className = 'note-preview';
+      np.innerHTML = ICON_NOTE + '<span></span>';
+      np.querySelector('span').textContent = r.note.split('\n')[0];
+      main.appendChild(np);
+    }
+    main.classList.add('tappable');
+    main.onclick = () => toggleNote(r.id, r.note);
+
     row.appendChild(main);
 
     const editBtn = document.createElement('button');
@@ -1140,7 +1546,13 @@ function renderRoutines(){
     });
     row.appendChild(delBtn);
 
+    if(noteOpenId === r.id) row.classList.add('note-open');
+
     sec.appendChild(row);
+
+    if(noteOpenId === r.id){
+      sec.appendChild(buildNoteForm(r));
+    }
   });
 }
 
@@ -1640,16 +2052,42 @@ $('new-input').onkeydown = e => {
 };
 $('new-input').oninput = () => autoResize($('new-input'));
 
+let schedHasEnd = false;
+
+function syncSchedEnd(){
+  $('sched-end-row').style.display = schedHasEnd ? 'flex' : 'none';
+  $('sched-end-toggle').parentElement.style.display = schedHasEnd ? 'none' : 'block';
+}
+$('sched-end-toggle').onclick = () => {
+  schedHasEnd = true;
+  if(!$('sched-end-date').value) $('sched-end-date').value = $('sched-date').value;
+  syncSchedEnd();
+};
+$('sched-end-del').onclick = () => { schedHasEnd = false; syncSchedEnd(); };
+
 function addSchedItem(){
   const inp = $('sched-input');
   const v = inp.value.trim();
   if(!v) return;
   const dateV = $('sched-date').value;
   if(!dateV) return;
-  const due = new Date(dateV + 'T' + ($('sched-time').value || '00:00')).getTime();
-  mutate(() => { state.items.push({ id: 'item_' + Date.now(), text: v, due }); });
+  const due = new Date(dateV + 'T' + ($('sched-hour').value + ':' + $('sched-min').value)).getTime();
+
+  let dueEnd = null;
+  if(schedHasEnd){
+    const endV = $('sched-end-date').value;
+    if(!endV) return;
+    dueEnd = new Date(endV + 'T' + ($('sched-end-hour').value + ':' + $('sched-end-min').value)).getTime();
+    if(dueEnd <= due){ setStatus('종료가 시작보다 빠르거나 같아', true); return; }
+  }
+
+  const newItem = { id: 'item_' + Date.now(), text: v, due };
+  if(dueEnd) newItem.dueEnd = dueEnd;
+  mutate(() => { state.items.push(newItem); });
   inp.value = '';
   autoResize(inp);
+  schedHasEnd = false;
+  syncSchedEnd();
 }
 $('sched-add-btn').onclick = addSchedItem;
 $('sched-input').onkeydown = e => {
@@ -1657,6 +2095,295 @@ $('sched-input').onkeydown = e => {
 };
 $('sched-input').oninput = () => autoResize($('sched-input'));
 $('sched-date').value = dateInputValue(Date.now());
+$('sched-end-date').value = dateInputValue(Date.now());
+fillTimeSelects($('sched-hour'), $('sched-min'), 9, 0);
+fillTimeSelects($('sched-end-hour'), $('sched-end-min'), 18, 0);
+$('sched-end-del').innerHTML = ICON_X;
+
+/* ============ PIN 잠금 ============ */
+
+const PIN_KEY = 'tracker_pin';
+const PIN_OK_KEY = 'tracker_unlocked';
+let pinBuf = '';
+let pinMode = 'enter';   // enter | setup | confirm
+let pinFirst = '';
+
+function getSavedPin(){
+  try { return localStorage.getItem(PIN_KEY); } catch(e){ return null; }
+}
+
+function renderDots(){
+  const wrap = $('pin-dots');
+  wrap.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const dot = document.createElement('div');
+    dot.className = 'pin-dot' + (i < pinBuf.length ? ' filled' : '');
+    wrap.appendChild(dot);
+  }
+}
+
+function buildPad(){
+  const pad = $('pin-pad');
+  pad.innerHTML = '';
+  const keys = ['1','2','3','4','5','6','7','8','9','', '0','del'];
+  keys.forEach(k => {
+    const b = document.createElement('button');
+    if(k === ''){
+      b.className = 'pin-key blank';
+      b.disabled = true;
+    } else if(k === 'del'){
+      b.className = 'pin-key fn';
+      b.textContent = '지움';
+      b.onclick = () => { pinBuf = pinBuf.slice(0,-1); renderDots(); };
+    } else {
+      b.className = 'pin-key';
+      b.textContent = k;
+      b.onclick = () => pushPin(k);
+    }
+    pad.appendChild(b);
+  });
+}
+
+function pushPin(k){
+  if(pinBuf.length >= 4) return;
+  pinBuf += k;
+  renderDots();
+  if(pinBuf.length === 4) setTimeout(submitPin, 120);
+}
+
+function shakeErr(msg){
+  $('lock-err').textContent = msg;
+  const ls = $('lock-screen');
+  ls.classList.add('shake');
+  setTimeout(() => ls.classList.remove('shake'), 420);
+  pinBuf = '';
+  renderDots();
+}
+
+function submitPin(){
+  const entered = pinBuf;
+  if(pinMode === 'setup'){
+    pinFirst = entered;
+    pinMode = 'confirm';
+    pinBuf = '';
+    renderDots();
+    $('lock-title').textContent = 'PIN 확인';
+    $('lock-sub').textContent = '한 번 더 입력해줘';
+    $('lock-err').textContent = '';
+    return;
+  }
+  if(pinMode === 'confirm'){
+    if(entered === pinFirst){
+      try { localStorage.setItem(PIN_KEY, entered); } catch(e){}
+      if(bioSupported() && !getBioCred()){
+        $('lock-title').textContent = 'Face ID 사용';
+        $('lock-sub').textContent = 'PIN 대신 얼굴로 빠르게 열 수 있어';
+        $('pin-dots').style.display = 'none';
+        $('pin-pad').style.display = 'none';
+        $('pin-note').textContent = '';
+        showFaceIdRegister();
+      } else {
+        unlockApp();
+      }
+    } else {
+      pinMode = 'setup';
+      pinFirst = '';
+      $('lock-title').textContent = 'PIN 설정';
+      $('lock-sub').textContent = '사용할 PIN 4자리를 입력해줘';
+      shakeErr('입력한 PIN이 서로 달라. 다시 설정해줘.');
+    }
+    return;
+  }
+  // enter
+  if(entered === getSavedPin()){
+    unlockApp();
+  } else {
+    shakeErr('PIN이 맞지 않아');
+  }
+}
+
+function unlockApp(){
+  try { sessionStorage.setItem(PIN_OK_KEY, '1'); } catch(e){}
+  $('lock-screen').style.display = 'none';
+  $('app-wrap').style.display = '';
+}
+
+function lockApp(){
+  try { sessionStorage.removeItem(PIN_OK_KEY); } catch(e){}
+  location.reload();
+}
+
+/* ---- Face ID (WebAuthn) ---- */
+
+const BIO_KEY = 'tracker_bio_cred';
+const ICON_FACEID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><line x1="9" y1="10" x2="9" y2="11"/><line x1="15" y1="10" x2="15" y2="11"/><path d="M12 9.5v3.5h-1"/><path d="M9 15.5s1.2 1 3 1 3-1 3-1"/></svg>';
+
+function bioSupported(){
+  return !!(window.PublicKeyCredential && navigator.credentials);
+}
+
+function getBioCred(){
+  try { return localStorage.getItem(BIO_KEY); } catch(e){ return null; }
+}
+
+function b64ToBuf(s){
+  const bin = atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+  const buf = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+function bufToB64(buf){
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for(let i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+async function registerBio(){
+  if(!bioSupported()) return false;
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    crypto.getRandomValues(userId);
+
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: 'Tracker', id: location.hostname },
+        user: { id: userId, name: 'tracker-user', displayName: 'Tracker' },
+        pubKeyCredParams: [{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred'
+        },
+        timeout: 60000,
+        attestation: 'none'
+      }
+    });
+    if(!cred) return false;
+    localStorage.setItem(BIO_KEY, bufToB64(cred.rawId));
+    return true;
+  } catch(e){
+    return false;
+  }
+}
+
+async function verifyBio(){
+  const credId = getBioCred();
+  if(!credId || !bioSupported()) return false;
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        rpId: location.hostname,
+        allowCredentials: [{ type:'public-key', id: b64ToBuf(credId), transports:['internal'] }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    return !!assertion;
+  } catch(e){
+    return false;
+  }
+}
+
+function showFaceIdButton(){
+  const slot = $('faceid-slot');
+  slot.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'faceid-btn';
+  btn.innerHTML = ICON_FACEID + 'Face ID로 열기';
+  btn.onclick = async () => {
+    const ok = await verifyBio();
+    if(ok) unlockApp();
+  };
+  slot.appendChild(btn);
+}
+
+function showFaceIdRegister(){
+  const slot = $('faceid-slot');
+  slot.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'faceid-btn';
+  btn.innerHTML = ICON_FACEID + 'Face ID 등록하기';
+  btn.onclick = async () => {
+    const ok = await registerBio();
+    if(ok){
+      btn.innerHTML = ICON_FACEID + '등록 완료';
+      setTimeout(() => unlockApp(), 600);
+    }
+  };
+  slot.appendChild(btn);
+
+  const skip = document.createElement('button');
+  skip.className = 'lock-btn';
+  skip.textContent = '나중에';
+  skip.onclick = () => unlockApp();
+  slot.appendChild(skip);
+}
+
+function initLock(){
+  buildPad();
+  renderDots();
+
+  let alreadyOk = false;
+  try { alreadyOk = sessionStorage.getItem(PIN_OK_KEY) === '1'; } catch(e){}
+
+  const saved = getSavedPin();
+
+  if(!saved){
+    pinMode = 'setup';
+    $('lock-title').textContent = 'PIN 설정';
+    $('lock-sub').textContent = '사용할 PIN 4자리를 입력해줘';
+    $('pin-note').textContent = '이 기기에 저장돼. 기기마다 처음 한 번씩 설정하면 돼.';
+    return;
+  }
+
+  if(alreadyOk){
+    unlockApp();
+    return;
+  }
+
+  pinMode = 'enter';
+  $('lock-title').textContent = '잠금 해제';
+  $('lock-sub').textContent = 'PIN 4자리를 입력해줘';
+
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'lock-btn';
+  resetBtn.textContent = 'PIN 잊어버렸어';
+  resetBtn.onclick = () => {
+    if(confirm('PIN을 초기화할까? (앱 데이터는 그대로 유지돼)')){
+      try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(BIO_KEY); } catch(e){}
+      location.reload();
+    }
+  };
+  $('pin-note').appendChild(resetBtn);
+
+  // Face ID 등록돼 있으면 자동 시도 → 실패/취소 시 조용히 PIN 화면 유지
+  if(getBioCred() && bioSupported()){
+    showFaceIdButton();
+    setTimeout(async () => {
+      const ok = await verifyBio();
+      if(ok) unlockApp();
+    }, 250);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if($('lock-screen').style.display === 'none') return;
+  if(e.key >= '0' && e.key <= '9') pushPin(e.key);
+  if(e.key === 'Backspace'){ pinBuf = pinBuf.slice(0,-1); renderDots(); }
+});
+
+$('lock-now-btn').onclick = lockApp;
+
+initLock();
+
 </script>
 </body>
 </html>
