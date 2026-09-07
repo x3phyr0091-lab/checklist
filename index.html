@@ -249,7 +249,36 @@
   .comp-text { flex: 1; font-size: 14px; color: #8B8981; text-decoration: line-through; word-break: break-all; line-height: 1.4; white-space: pre-wrap; }
   .comp-time { font-size: 11px; color: #5F5E5A; flex-shrink: 0; font-variant-numeric: tabular-nums; }
   /* ===== 메모 ===== */
-  .memo-toolbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .memo-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .memo-search-wrap { position: relative; flex: 1; min-width: 0; }
+  .memo-search {
+    width: 100%; box-sizing: border-box; height: 42px;
+    background: #222325; border: 1px solid #2A2B2D; border-radius: 11px;
+    color: #F2F1EC; font-size: 14px; font-family: inherit; outline: none;
+    padding: 0 34px 0 36px;
+  }
+  .memo-search:focus { border-color: #E8734A; }
+  .memo-search::placeholder { color: #6E6C64; }
+  .memo-search::-webkit-search-cancel-button { display: none; }
+  .memo-search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; color: #6E6C64; pointer-events: none;
+  }
+  .memo-search-clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 50%;
+    background: none; border: none; color: #8B8981;
+    font-size: 15px; font-family: inherit; cursor: pointer; display: none;
+  }
+  .memo-search-clear:active { background: #2A2B2D; }
+  .memo-count {
+    font-size: 12px; color: #8B8981; margin: 0 2px 8px;
+    display: none;
+  }
+  mark.hit {
+    background: rgba(232,115,74,0.20); color: #F0A587;
+    border-radius: 3px; padding: 0 1px;
+  }
   .memo-new-btn {
     display: flex; align-items: center; gap: 6px;
     background: #E8734A; border: none; border-radius: 10px;
@@ -431,8 +460,16 @@
   <div id="tab-memo" style="display:none">
     <div id="memo-list-view">
       <div class="memo-toolbar">
+        <div class="memo-search-wrap">
+          <svg class="memo-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+          </svg>
+          <input type="text" class="memo-search" id="memo-search" placeholder="재료·내용 검색 (예: 감자)" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="memo-search-clear" id="memo-search-clear" aria-label="검색어 지우기">✕</button>
+        </div>
         <button class="memo-new-btn" id="memo-new-btn">+ 새 메모</button>
       </div>
+      <div class="memo-count" id="memo-count"></div>
       <div id="memo-list"></div>
     </div>
     <div id="memo-edit-view" style="display:none"></div>
@@ -520,6 +557,7 @@ let showCompleted = false;
 let modalAction = null;
 let loaded = false;
 let memosLoaded = false;
+let memoQuery = '';
 let currentTab = 'check';
 let memoView = 'list';
 let editingMemo = null;
@@ -1682,12 +1720,96 @@ function renderMemo(){
   else renderMemoList();
 }
 
+/* ============ 메모 검색 ============ */
+
+/* 띄어쓰기로 여러 단어 → 전부 포함(AND) 검색 */
+function memoTerms(){
+  return memoQuery.toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+function memoMatches(m, terms){
+  const hay = ((m.title || '') + '\n' + (m.text || '')).toLowerCase();
+  return terms.every(t => hay.includes(t));
+}
+
+/* 키워드가 들어있는 줄을 뽑아옴 (레시피 재료줄 바로 보이게) */
+function matchSnippet(text, terms){
+  if(!text) return '';
+  if(!terms.length) return text;
+
+  const lower = text.toLowerCase();
+  let best = -1;
+  terms.forEach(t => {
+    const k = lower.indexOf(t);
+    if(k >= 0 && (best < 0 || k < best)) best = k;
+  });
+  if(best < 0) return text;
+
+  let ls = text.lastIndexOf('\n', best);
+  ls = ls < 0 ? 0 : ls + 1;
+  let le = text.indexOf('\n', best);
+  if(le < 0) le = text.length;
+
+  let line = text.slice(ls, le).trim();
+  if(line.length > 100){
+    const rel = Math.max(0, best - ls - 30);
+    line = (rel > 0 ? '…' : '') + line.slice(rel, rel + 100) + (rel + 100 < line.length ? '…' : '');
+  }
+  return line;
+}
+
+/* 키워드 부분만 주황 하이라이트 (textContent 기반이라 안전) */
+function highlightInto(el, text, terms){
+  el.innerHTML = '';
+  if(!terms.length || !text){ el.textContent = text || ''; return; }
+
+  const lower = text.toLowerCase();
+  const hits = [];
+  terms.forEach(t => {
+    let idx = 0;
+    while(true){
+      const k = lower.indexOf(t, idx);
+      if(k < 0) break;
+      hits.push([k, k + t.length]);
+      idx = k + t.length;
+    }
+  });
+  if(!hits.length){ el.textContent = text; return; }
+
+  hits.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  hits.forEach(h => {
+    const last = merged[merged.length - 1];
+    if(last && h[0] <= last[1]) last[1] = Math.max(last[1], h[1]);
+    else merged.push([h[0], h[1]]);
+  });
+
+  let pos = 0;
+  merged.forEach(([a, b]) => {
+    if(a > pos) el.appendChild(document.createTextNode(text.slice(pos, a)));
+    const mk = document.createElement('mark');
+    mk.className = 'hit';
+    mk.textContent = text.slice(a, b);
+    el.appendChild(mk);
+    pos = b;
+  });
+  if(pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
+}
+
 function renderMemoList(){
   $('memo-list-view').style.display = '';
   $('memo-edit-view').style.display = 'none';
 
+  const terms = memoTerms();
+  const searching = terms.length > 0;
+
+  $('memo-search').value = memoQuery;
+  $('memo-search-clear').style.display = memoQuery ? 'block' : 'none';
+
   const root = $('memo-list');
+  const countEl = $('memo-count');
   root.innerHTML = '';
+  countEl.style.display = 'none';
 
   if(!memosLoaded && memos.length === 0){
     const empty = document.createElement('div');
@@ -1705,7 +1827,23 @@ function renderMemoList(){
     return;
   }
 
-  const sorted = [...memos].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  let list = [...memos];
+  if(searching) list = list.filter(m => memoMatches(m, terms));
+
+  if(searching){
+    countEl.style.display = 'block';
+    countEl.textContent = list.length + '개 찾음';
+  }
+
+  if(list.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '"' + memoQuery + '" 검색 결과가 없어.';
+    root.appendChild(empty);
+    return;
+  }
+
+  const sorted = list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   sorted.forEach(m => {
     const card = document.createElement('div');
     card.className = 'memo-card';
@@ -1724,13 +1862,13 @@ function renderMemoList(){
 
     const title = document.createElement('div');
     title.className = 'memo-card-title';
-    title.textContent = m.title || '(제목 없음)';
+    highlightInto(title, m.title || '(제목 없음)', terms);
     main.appendChild(title);
 
     if(m.text){
       const prev = document.createElement('div');
       prev.className = 'memo-card-preview';
-      prev.textContent = m.text;
+      highlightInto(prev, matchSnippet(m.text, terms), terms);
       main.appendChild(prev);
     }
 
@@ -1940,6 +2078,20 @@ function compressImage(file, maxDim = 1000, quality = 0.72){
 }
 
 $('memo-new-btn').onclick = () => openMemo(null);
+
+$('memo-search').oninput = e => {
+  memoQuery = e.target.value;
+  renderMemoList();
+};
+$('memo-search').onkeydown = e => {
+  if(e.key === 'Escape'){ memoQuery = ''; renderMemoList(); e.target.blur(); }
+  if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); }
+};
+$('memo-search-clear').onclick = () => {
+  memoQuery = '';
+  renderMemoList();
+  $('memo-search').focus();
+};
 
 $('photo-viewer').onclick = () => $('photo-viewer').classList.remove('show');
 
