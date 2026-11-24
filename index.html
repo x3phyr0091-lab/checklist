@@ -828,7 +828,7 @@ function mutate(fn){
 }
 
 function undo(){
-  if(!undoStack.length) return;
+  if(!undoStack.length){ setStatus('되돌릴 게 없어'); return; }
   state = JSON.parse(undoStack.pop());
   editingId = null;
   dueEditId = null;
@@ -838,6 +838,7 @@ function undo(){
   saveLocalSnapshot(state);
   window.__save();
   render();
+  setStatus('되돌렸어' + (undoStack.length ? ' · 남은 횟수 ' + undoStack.length : ''));
 }
 
 function render(){
@@ -2123,6 +2124,24 @@ $('modal-confirm').onclick = async () => {
 $('modal').onclick = e => { if(e.target === $('modal')) closeModal(); };
 
 $('undo-btn').onclick = undo;
+
+/* Ctrl+Z / Cmd+Z 되돌리기.
+   - 입력 중일 때는 가로채지 않음 (브라우저 기본 텍스트 undo를 살림)
+   - Shift 조합은 redo 관례이므로 제외
+   - 메모 탭은 undoStack 대상이 아님 */
+document.addEventListener('keydown', e => {
+  if(e.key !== 'z' && e.key !== 'Z') return;
+  if(!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' ||
+           t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+  e.preventDefault();
+
+  if(currentTab === 'memo'){ setStatus('메모는 되돌릴 수 없어'); return; }
+  undo();
+});
 
 /* ============ 항목 추가 ============ */
 
