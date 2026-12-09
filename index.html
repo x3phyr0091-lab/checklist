@@ -373,6 +373,24 @@
     padding: 14px; margin-bottom: 20px; font-size: 13px; line-height: 1.6;
     color: #F0C4B4; display: none;
   }
+  .signin-overlay {
+    position: fixed; inset: 0; background: #17181A;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; z-index: 300;
+  }
+  .signin-overlay.show { display: flex; }
+  .signin-card { width: 100%; max-width: 340px; text-align: center; }
+  .signin-card h1 { font-size: 22px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.5px; }
+  .signin-card p { font-size: 14px; color: #9A9890; line-height: 1.6; margin: 0 0 24px; word-break: keep-all; }
+  .signin-card button {
+    width: 100%; height: 48px; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+    background: #E8734A; color: #17181A;
+  }
+  .signin-card button:active { background: #d1633d; }
+  .signin-card button:disabled { opacity: 0.5; }
+  .signin-card button.sub { background: #343537; color: #E8E6DF; margin-top: 10px; }
+  .signin-err { font-size: 13px; color: #E8734A; margin-top: 14px; min-height: 18px; line-height: 1.5; }
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
     display: none; align-items: center; justify-content: center;
@@ -397,6 +415,16 @@
 </style>
 </head>
 <body>
+<div class="signin-overlay" id="signin">
+  <div class="signin-card">
+    <h1 id="signin-title">Tracker</h1>
+    <p id="signin-msg">처음 한 번만 Google 계정으로 로그인해 줘.<br>이 기기에서는 다음부터 묻지 않아.</p>
+    <button type="button" id="google-btn">Google로 로그인</button>
+    <button type="button" class="sub" id="signout-btn" style="display:none">다른 계정으로 로그인</button>
+    <div class="signin-err" id="signin-err"></div>
+  </div>
+</div>
+
 <div class="wrap" id="app-wrap">
   <div class="banner" id="config-banner">
     Firebase 설정이 아직 안 됐어. 아래 <b>&lt;script&gt;</b> 안의 <b>firebaseConfig</b> 값을 네 프로젝트 걸로 채워야 동기화가 작동해.
@@ -504,7 +532,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, onSnapshot, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA2aUEijSBivYAdZbaXGnnO9rg6d8g-Pvg",
@@ -763,8 +791,73 @@ function startFirebase(){
 
   setStatus('연결 중…');
 
+  let subscribed = false;
+
+  function isDenied(err){ return err && (err.code === 'permission-denied' || /permission/i.test(err.message || '')); }
+
+  function showSignin(msg, denied){
+    const email = (auth.currentUser && auth.currentUser.email) || '';
+    $('signin-title').textContent = denied ? '허용되지 않은 계정' : 'Tracker';
+    $('signin-msg').innerHTML = denied
+      ? '이 Google 계정(' + email.replace(/[<>&"]/g, '') + ')은 사용할 수 없어.<br>본인 계정으로 다시 로그인해 줘.'
+      : '처음 한 번만 Google 계정으로 로그인해 줘.<br>이 기기에서는 다음부터 묻지 않아.';
+    $('google-btn').style.display = denied ? 'none' : '';
+    $('signout-btn').style.display = denied ? '' : 'none';
+    $('google-btn').disabled = false;
+    $('signin-err').textContent = msg || '';
+    $('signin').classList.add('show');
+  }
+
+  function signinErrMsg(e){
+    const c = (e && e.code) || '';
+    if(c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '';
+    if(c === 'auth/unauthorized-domain') return '이 주소는 아직 로그인이 허용되지 않았어. (Firebase 승인된 도메인 확인)';
+    if(c === 'auth/operation-not-allowed') return 'Google 로그인이 아직 꺼져 있어. (Firebase 설정 확인)';
+    if(c === 'auth/network-request-failed') return '인터넷 연결을 확인하고 다시 눌러 줘.';
+    return '로그인하지 못했어.' + (c ? ' (' + c + ')' : '');
+  }
+
+  async function doGoogleSignin(){
+    const btn = $('google-btn');
+    btn.disabled = true; $('signin-err').textContent = '';
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await signInWithPopup(auth, provider);
+    } catch(e){
+      const c = (e && e.code) || '';
+      // 팝업이 막히는 환경(일부 홈 화면 앱 등)에서는 페이지 이동 방식으로 재시도
+      if(c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment'){
+        try { await signInWithRedirect(auth, provider); return; } catch(e2){ e = e2; }
+      }
+      btn.disabled = false;
+      $('signin-err').textContent = signinErrMsg(e);
+    }
+  }
+
+  $('google-btn').onclick = doGoogleSignin;
+  $('signout-btn').onclick = () => { signOut(auth).catch(() => {}).then(() => location.reload()); };
+
+  getRedirectResult(auth).catch(e => showSignin(signinErrMsg(e)));
+
+  function onDenied(){
+    showSignin('', true);
+    setStatus('접근 권한 없음', true);
+  }
+
+  // 항목에 붙는 필드(due, dueEnd, note, routine 등)를 빠짐없이 유지
+  const clean = o => ({ ...o });
+
   onAuthStateChanged(auth, user => {
-    if(!user) return;
+    // 로그인 안 됨 또는 예전 익명 로그인 → Google 로그인 화면
+    if(!user || user.isAnonymous){
+      showSignin('');
+      setStatus('로그인 필요');
+      return;
+    }
+    $('signin').classList.remove('show');
+    if(subscribed) return;
+    subscribed = true;
 
     onSnapshot(docRef, snap => {
       if(!snap.exists()){
@@ -775,15 +868,16 @@ function startFirebase(){
       }
       const data = snap.data();
       state = {
-        items: (data.items || []).map(i => { const o = { id: i.id, text: i.text }; if(i.due) o.due = i.due; return o; }),
-        completed: (data.completed || []).map(c => { const o = { id: c.id, text: c.text, doneAt: c.doneAt }; if(c.due) o.due = c.due; if(c.routine) o.routine = true; return o; }),
-        routines: (data.routines || []).map(r => { const o = { id: r.id, text: r.text, intervalN: r.intervalN, intervalUnit: r.intervalUnit, nextDue: r.nextDue }; if(r.lastDone) o.lastDone = r.lastDone; return o; })
+        items: (data.items || []).map(clean),
+        completed: (data.completed || []).map(clean),
+        routines: (data.routines || []).map(clean)
       };
       loaded = true;
       saveLocalSnapshot(state);
       setStatus(snap.metadata.fromCache ? '캐시에서 불러옴' : '동기화됨');
-      if(!editingId && !dueEditId && !routineForm) render();
+      if(!editingId && !dueEditId && !routineForm && !noteEditing) render();
     }, err => {
+      if(isDenied(err)) return onDenied();
       setStatus('동기화 오류: ' + err.message, true);
     });
 
@@ -792,12 +886,9 @@ function startFirebase(){
       memosLoaded = true;
       if(currentTab === 'memo' && memoView === 'list') renderMemoList();
     }, err => {
+      if(isDenied(err)) return onDenied();
       if(currentTab === 'memo') setStatus('메모 동기화 오류: ' + err.message, true);
     });
-  });
-
-  signInAnonymously(auth).catch(e => {
-    setStatus('로그인 실패: ' + e.message + ' (익명 인증을 켰는지 확인)', true);
   });
 
   window.__save = async () => {
