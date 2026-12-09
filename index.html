@@ -364,8 +364,9 @@
   }
   .photo-viewer.show { display: flex; }
   .photo-viewer img { max-width: 96vw; max-height: 92vh; border-radius: 8px; }
+  .backup-row { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
   .backup-btn {
-    display: block; margin: 28px auto 0; background: none;
+    display: block; margin: 0; background: none;
     border: 1px solid #343537; border-radius: 10px; color: #8B8981;
     font-size: 12px; font-family: inherit; padding: 8px 14px; cursor: pointer;
   }
@@ -515,7 +516,11 @@
 
   <div class="status sync" id="status"></div>
 
-  <button type="button" class="backup-btn" id="backup-btn">백업 내려받기</button>
+  <div class="backup-row">
+    <button type="button" class="backup-btn" id="backup-btn">백업 내려받기</button>
+    <button type="button" class="backup-btn" id="restore-btn">백업 불러오기</button>
+  </div>
+  <input type="file" id="restore-file" accept=".json,application/json" style="display:none">
   <div class="made-by">made by x3phyr</div>
 </div>
 
@@ -776,6 +781,62 @@ $('backup-btn').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   setStatus('백업 저장: 항목 ' + (state.items.length + state.completed.length + state.routines.length) + '개, 메모 ' + memos.length + '개');
 };
+
+let pendingRestore = null;
+
+$('restore-btn').onclick = () => {
+  if(!loaded || !fbRefs || !memosLoaded){ setStatus('아직 불러오는 중이야. 잠시 후 다시 눌러 줘', true); return; }
+  $('restore-file').value = '';
+  $('restore-file').click();
+};
+
+$('restore-file').onchange = async e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  let b;
+  try { b = JSON.parse(await file.text()); } catch(err){ setStatus('백업 파일을 읽지 못했어', true); return; }
+  const c = b && b.checklist;
+  const ok = b && b.app === 'tracker' && c
+    && Array.isArray(c.items) && Array.isArray(c.completed) && Array.isArray(c.routines)
+    && Array.isArray(b.memos) && b.memos.every(m => m && typeof m.id === 'string' && m.id);
+  if(!ok){ setStatus('트래커 백업 파일이 아니야', true); return; }
+  pendingRestore = b;
+  const d = new Date(b.exportedAt);
+  const when = isNaN(d) ? '' : (d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ' 백업, ');
+  modalAction = 'restoreBackup';
+  $('modal-q').textContent = '백업을 불러올까요?';
+  $('modal-item').textContent = when + '항목 ' + (c.items.length + c.completed.length + c.routines.length) + '개, 메모 ' + b.memos.length + '개.\n'
+    + '체크리스트·일정·반복작업은 백업 상태로 바뀌어(되돌리기로 취소 가능). '
+    + '메모는 백업에 있는 것만 되살리고, 지금 더 최신인 메모와 새로 쓴 메모는 그대로 둬.';
+  $('modal-item').style.whiteSpace = 'pre-line';
+  $('modal-confirm').textContent = '불러오기';
+  $('modal').classList.add('show');
+};
+
+async function applyRestore(b){
+  const c = b.checklist;
+  mutate(() => {
+    state = {
+      items: c.items.map(o => ({ ...o })),
+      completed: c.completed.map(o => ({ ...o })),
+      routines: c.routines.map(o => ({ ...o }))
+    };
+  });
+  let restored = 0, skipped = 0, failed = 0;
+  const current = new Map(memos.map(m => [m.id, m]));
+  for(const m of b.memos){
+    const cur = current.get(m.id);
+    if(cur && (cur.updatedAt || 0) > (m.updatedAt || 0)){ skipped++; continue; }
+    try {
+      await saveMemoDoc({
+        id: m.id, title: m.title || '', text: m.text || '', photos: Array.isArray(m.photos) ? m.photos : [],
+        createdAt: m.createdAt || Date.now(), updatedAt: m.updatedAt || Date.now()
+      });
+      restored++;
+    } catch(err){ failed++; }
+  }
+  setStatus('불러오기 완료: 메모 ' + restored + '개 복원' + (skipped ? ', ' + skipped + '개는 지금 게 더 최신이라 유지' : '') + (failed ? ', ' + failed + '개 실패' : ''), failed > 0);
+}
 
 /* ============ 초기화 ============ */
 
@@ -2227,7 +2288,7 @@ function openClearModal(){
   $('modal').classList.add('show');
 }
 
-function closeModal(){ modalAction = null; $('modal').classList.remove('show'); }
+function closeModal(){ modalAction = null; $('modal').classList.remove('show'); $('modal-item').style.whiteSpace = ''; }
 
 $('modal-cancel').onclick = closeModal;
 $('modal-confirm').onclick = async () => {
@@ -2235,6 +2296,11 @@ $('modal-confirm').onclick = async () => {
     mutate(() => { state.completed = []; });
   } else if(modalAction === 'discardMemo'){
     closeMemoEdit();
+  } else if(modalAction === 'restoreBackup'){
+    const b = pendingRestore; pendingRestore = null;
+    closeModal();
+    if(b) await applyRestore(b);
+    return;
   } else if(modalAction === 'deleteMemo'){
     const id = editingMemo.id;
     try { await deleteMemoDoc(id); } catch(e){ alert('삭제 실패: ' + e.message); }
