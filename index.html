@@ -795,6 +795,23 @@ $('restore-file').onchange = async e => {
   if(!file) return;
   let b;
   try { b = JSON.parse(await file.text()); } catch(err){ setStatus('백업 파일을 읽지 못했어', true); return; }
+  if(b && b.app === 'tracker' && Array.isArray(b.addRoutines)){
+    const list = b.addRoutines.filter(r => r && typeof r.text === 'string' && r.text.trim()
+      && Number.isInteger(r.intervalN) && r.intervalN > 0 && ['day','week','month'].includes(r.intervalUnit));
+    const have = new Set(state.routines.map(r => r.text.trim()));
+    const fresh = list.filter(r => !have.has(r.text.trim()));
+    if(!fresh.length){ setStatus('추가할 새 반복작업이 없어 (이미 다 있음)'); return; }
+    pendingRestore = { routinesOnly: fresh };
+    modalAction = 'addRoutines';
+    $('modal-q').textContent = '반복작업 ' + fresh.length + '개를 추가할까요?';
+    $('modal-item').textContent = fresh.map(r => '· ' + r.text).join('\n')
+      + (list.length > fresh.length ? '\n(같은 이름 ' + (list.length - fresh.length) + '개는 이미 있어서 건너뜀)' : '')
+      + '\n기존 데이터는 그대로 두고 추가만 해.';
+    $('modal-item').style.whiteSpace = 'pre-line';
+    $('modal-confirm').textContent = '추가';
+    $('modal').classList.add('show');
+    return;
+  }
   const c = b && b.checklist;
   const ok = b && b.app === 'tracker' && c
     && Array.isArray(c.items) && Array.isArray(c.completed) && Array.isArray(c.routines)
@@ -2296,6 +2313,19 @@ $('modal-confirm').onclick = async () => {
     mutate(() => { state.completed = []; });
   } else if(modalAction === 'discardMemo'){
     closeMemoEdit();
+  } else if(modalAction === 'addRoutines'){
+    const list = (pendingRestore && pendingRestore.routinesOnly) || []; pendingRestore = null;
+    const base = Date.now();
+    mutate(() => {
+      list.forEach((r, i) => {
+        let nextDue = r.nextDue ? new Date(r.nextDue + 'T00:00').getTime() : NaN;
+        if(isNaN(nextDue)) nextDue = addInterval(todayStart(), r.intervalN, r.intervalUnit);
+        const o = { id: 'rt_' + (base + i), text: r.text.trim(), intervalN: r.intervalN, intervalUnit: r.intervalUnit, nextDue };
+        if(typeof r.note === 'string' && r.note.trim()) o.note = r.note.trim();
+        state.routines.push(o);
+      });
+    });
+    setStatus('반복작업 ' + list.length + '개 추가함');
   } else if(modalAction === 'restoreBackup'){
     const b = pendingRestore; pendingRestore = null;
     closeModal();
